@@ -1,0 +1,67 @@
+% ------------------------------------------------------------%
+\section{Introdução}
+% ------------------------------------------------------------%
+
+Este documento reúne o memorial de cálculo, a simulação e os ensaios do projeto de de Eletrônica I. O circuito é um amplificador com dois AmpOps 741 em alimentação assimétrica (fonte simples de \SI{18}{\volt} e GND), formado por dois estágios:
+
+\begin{itemize}
+  \item \textbf{Estágio 1 (U1):} filtro ativo Sallen-Key passa-altas de 2ª ordem, com resposta Butterworth e ganho unitário.
+  \item \textbf{Estágio 2 (U2):} amplificador inversor com $C_f$ em paralelo com $R_f$. Define o ganho total e o corte superior.
+\end{itemize}
+
+Os dois estágios compartilham a tensão de referência $\Vref$, fixada em metade da alimentação pelo divisor $R_3$ e $R_4$ e desacoplada por $C_B$. Como a saída de U1 já fica em $\Vref$, o acoplamento entre os estágios é direto. O capacitor $C_\mathrm{out}$ bloqueia a componente contínua na carga $R_L$ e forma mais um polo passa-altas. A alimentação de \SI{18}{\volt} vem de um regulador série básico próprio, composto por transistor NPN de passagem, AmpOp 741 como amplificador de erro e diodo zener.
+
+O ponto de atenção do projeto é que os cortes dos dois estágios e do capacitor de saída se combinam, então a banda final é sempre verificada no conjunto.
+
+\subsection{Especificações}
+
+\begin{table}[H]
+\centering
+\caption{Especificações do projeto.}
+\label{tab:especificacoes}
+\begin{tabular}{p{.45\linewidth}p{.45\linewidth}}
+\toprule
+\textbf{Especificação} & \textbf{Valor} \\
+\midrule
+Topologia do amplificador & Sallen-Key passa-altas de 2ª ordem e inversor com filtro passa-baixas (2 AmpOps 741) \\
+Alimentação do amplificador & \SI{18}{\volt}, fonte simples (saída do regulador) \\
+Topologia do regulador & Série básico: NPN de passagem único, 741 como amplificador de erro, zener polarizado pela entrada não regulada \\
+Tensão de entrada $v_g$ (pico) & \SI{600}{\milli\volt} \\
+Tensão de saída $v_o$ em $R_L$ (pico) & \SI{6}{\volt} \\
+Resistência de carga $R_L$ & \SI{1200}{\ohm} \\
+Banda passante (\SI{-3}{\decibel}) & \SI{80}{\hertz} a \SI{8}{\kilo\hertz} \\
+Resistência interna do gerador $R_s$ & \SI{50}{\ohm} \\
+Tensão não regulada de entrada do regulador & Definida pelo grupo no memorial \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Convenções adotadas:
+
+\begin{itemize}
+  \item tensões de sinal são valores de pico; o ganho especificado é a relação $v_o/v_g$, medida com o gerador (incluindo $R_s$) conectado à entrada e $R_L$ conectada à saída;
+  \item os limites da banda são as frequências de \SI{-3}{\decibel} em relação ao ganho na frequência central, com tolerância de \SI{\pm 10}{\percent} no ganho e nas frequências de corte;
+  \item a saída não deve apresentar ceifamento visível em nenhuma frequência da banda, e as tensões quiescentes de saída dos 741 devem ficar em torno de metade da alimentação;
+  \item o regulador alimenta exclusivamente o amplificador do grupo.
+\end{itemize}
+
+\subsection{Critérios de aceitação}
+
+\begin{table}[H]
+\centering
+\caption{Critérios de aceitação.}
+\label{tab:criterios}
+\begin{tabular}{p{.35\linewidth}p{.55\linewidth}}
+\toprule
+\textbf{Critério} & \textbf{Aceitação} \\
+\midrule
+Ganho na banda média & Dentro de \SI{\pm 10}{\percent} do especificado \\
+Frequências de \SI{-3}{\decibel} & Dentro de \SI{\pm 10}{\percent} das especificadas \\
+Forma de onda em $R_L$ & Sem ceifamento visível com \SI{6}{\volt} de pico em toda a banda \\
+Tensão do regulador & \SI{18}{\volt}, estável de vazio a plena carga e sem oscilação \\
+Componentes & Todos dentro das especificações de tensão, corrente e potência \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em cada etapa do memorial são registrados o critério adotado, o valor calculado, o valor comercial escolhido (séries E12 ou E24) e o resultado recalculado com o componente comercial. Os cálculos numéricos (resposta em frequência completa e análise de tolerâncias) estão no script \texttt{calculos/parte1\_amplificador.py}, que resolve o circuito por análise nodal.

@@ -1,0 +1,293 @@
+% ------------------------------------------------------------%
+\section{Memorial de cálculo: Parte 2, regulador série básico}
+\label{sec:parte2}
+% ------------------------------------------------------------%
+
+O regulador fornece os \SI{18}{\volt} do amplificador a partir da tensão não regulada $V_\mathrm{nr}$. O 741 (U3) compara a tensão do zener com uma amostra da saída e controla a condução do transistor de passagem Q1, ligado como seguidor de emissor. O amplificador de erro é um LM741. Para Q1 e para o zener foram adotados parâmetros típicos de componentes comuns, apresentados nos passos 3 e 5, que servem também de requisito para a escolha das peças da montagem. Para o limite de alimentação do 741 foi usado o valor do LM741C (\SI{36}{\volt}), o mais restritivo da folha de dados \cite{ti-lm741}. As fórmulas do regulador série vêm de \citeonline{boylestad} e \citeonline{malvino1,malvino2}. O circuito completo com os valores calculados aparece no fim da seção, na \autoref{fig:esquema-reg}.
+
+% ------------------------------------------------------------%
+\subsection{Requisitos}
+% ------------------------------------------------------------%
+
+\begin{itemize}
+  \item Tensão de saída: $V_o = \SI{18}{\volt}$.
+  \item Corrente de carga máxima: o consumo de pico do amplificador é \SI{10,9}{\milli\ampere} (\autoref{sec:parte1}); com margem, o regulador é dimensionado para $I_{L,\max} = \SI{20}{\milli\ampere}$.
+  \item O divisor de amostragem também passa por Q1. Com a corrente de cerca de \SI{1,08}{\milli\ampere} definida no passo~4, a corrente máxima de emissor é
+  \begin{equation}
+    I_{E,\max} = I_{L,\max} + I_\mathrm{div} = \SI{20}{\milli\ampere} + \SI{1,08}{\milli\ampere} = \SI{21,08}{\milli\ampere}.
+    \label{eq:iemax}
+  \end{equation}
+  \item Regulação pretendida: variação de $V_o$ de no máximo \SI{1}{\percent} (\SI{180}{\milli\volt}) de vazio a plena carga e em toda a faixa de $V_\mathrm{nr}$.
+\end{itemize}
+
+% ------------------------------------------------------------%
+\subsection{Tensão não regulada \texorpdfstring{$V_\mathrm{nr}$}{Vnr}}
+% ------------------------------------------------------------%
+
+\paragraph{Fonte.} $V_\mathrm{nr}$ vem da fonte de bancada com limite de corrente, a mesma prevista no roteiro experimental. $C_3$ foi dimensionado mesmo assim para o caso de transformador com ponte retificadora, para que o circuito funcione nas duas situações e para servir de base ao passo de ondulação da simulação.
+
+\paragraph{$V_\mathrm{nr}$ mínimo.} A saída de U3 precisa ficar acima de $V_o$ o suficiente para polarizar a junção base-emissor de Q1 e vencer a queda em $R_B$, e o 741 não chega até o trilho positivo, que aqui é o próprio $V_\mathrm{nr}$:
+\begin{equation}
+  V_\mathrm{nr,min} = V_o + V_{BE} + V_{R_B} + V_{\mathrm{sat},741} = 18 + \num{0,7} + \num{1,3} + \num{3,0} = \SI{23}{\volt}.
+  \label{eq:vnrmin}
+\end{equation}
+A folga de \SI{3}{\volt} do 741 é o pior caso da folha de dados com carga leve ($R_L \geq \SI{10}{\kilo\ohm}$: $\pm\SI{12}{\volt}$ mínimo com $\pm\SI{15}{\volt}$) \cite{ti-lm741}, já que U3 só fornece a corrente de base de Q1. O orçamento de \SI{1,3}{\volt} para $R_B$ é confirmado no passo~6.
+
+\paragraph{$V_\mathrm{nr}$ máximo e nominal.} U3 é alimentado por $V_\mathrm{nr}$, então $V_\mathrm{nr}$ não pode passar do limite de \SI{36}{\volt} do 741. Foi adotado $V_\mathrm{nr,max} = \SI{30}{\volt}$, com margem de \SI{6}{\volt} (\SI{17}{\percent}) até o limite, e $V_\mathrm{nr,nom} = \SI{25}{\volt}$. Essa margem é a característica a investigar do Grupo C: com \SI{18}{\volt} de saída, a faixa útil de $V_\mathrm{nr}$ fica entre \SI{23}{\volt} e \SI{36}{\volt}, mais estreita que nos grupos de \SI{14}{\volt} e \SI{16}{\volt}. Se o CI usado for o LM741 (sem o sufixo C), o limite sobe para $\pm\SI{22}{\volt}$ (\SI{44}{\volt}) e a margem aumenta.
+
+\paragraph{Capacitor $C_3$.} Para retificação em onda completa, a ondulação pico a pico em um filtro com capacitor de entrada é $V_R = I/(f C)$, com $f = \SI{120}{\hertz}$ \cite{malvino1}. A corrente de entrada do regulador em $V_\mathrm{nr,min}$ é a soma da corrente de Q1, da corrente do zener (passo~3) e da quiescente de U3:
+\begin{equation}
+  I_\mathrm{entrada} = \SI{21,08}{\milli\ampere} + \SI{10,0}{\milli\ampere} + \SI{2,8}{\milli\ampere} = \SI{33,9}{\milli\ampere}.
+\end{equation}
+Admitindo \SI{1}{\volt} de ondulação:
+\begin{equation}
+  C_3 \geq \frac{I_\mathrm{entrada}}{f V_R} = \frac{\SI{33,9}{\milli\ampere}}{\SI{120}{\hertz} \cdot \SI{1}{\volt}} = \SI{282}{\micro\farad}
+  \;\Rightarrow\; C_3 = \SI{330}{\micro\farad}.
+  \label{eq:c3}
+\end{equation}
+Com transformador, $V_\mathrm{nr,min}$ passa a ser o vale da ondulação.
+
+% ------------------------------------------------------------%
+\subsection{Zener e \texorpdfstring{$R_Z$}{RZ}}
+% ------------------------------------------------------------%
+
+\paragraph{Tensão do zener.} A referência deve ficar abaixo de $V_o$ e dentro da faixa de modo comum de U3, que vai de cerca de \SI{3}{\volt} a $V_\mathrm{nr} - \SI{3}{\volt} = \SI{20}{\volt}$. Foi usado um zener de \SI{12}{\volt} e \SI{1}{\watt}, conforme indicação da disciplina, com tolerância de \SI{5}{\percent}. Com \SI{12}{\volt}, a referência continua dentro da faixa de modo comum. Os parâmetros usados nos cálculos, típicos de catálogo para zeners de \SI{12}{\volt} e \SI{1}{\watt}, estão na \autoref{tab:zener}.
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros adotados para o zener.}
+\label{tab:zener}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+Tensão de zener & \SI{11,4}{\volt} a \SI{12,6}{\volt} (\SI{12}{\volt} nominal) \\
+Corrente de teste & \SI{21}{\milli\ampere} \\
+Resistência dinâmica & $\leq \SI{9}{\ohm}$ em \SI{21}{\milli\ampere}; estimada em \SI{20}{\ohm} em \SI{10}{\milli\ampere} \\
+Corrente de joelho & \SI{0,25}{\milli\ampere} \\
+Coeficiente de temperatura & cerca de \SI{9}{\milli\volt\per\kelvin} \\
+Dissipação máxima & \SI{1}{\watt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Corrente e $R_Z$.} A corrente de zener foi fixada em \SI{10}{\milli\ampere} no pior caso de $V_\mathrm{nr}$ mínimo: bem acima da corrente de joelho e abaixo da corrente de teste, para não aumentar demais a corrente de entrada e a potência em $R_Z$. A resistência dinâmica nessa corrente foi estimada em \SI{20}{\ohm}, já que ela cresce quando a corrente diminui. O resistor série de um regulador zener é dado por $R = (V_S - V_Z)/I_Z$ \cite{malvino1}:
+\begin{equation}
+  R_Z = \frac{V_\mathrm{nr,min} - V_Z}{I_Z} = \frac{\SI{23}{\volt} - \SI{12}{\volt}}{\SI{10}{\milli\ampere}} = \SI{1,1}{\kilo\ohm}
+  \;\Rightarrow\; R_Z = \SI{1,1}{\kilo\ohm} \;(\text{E24}).
+  \label{eq:rz}
+\end{equation}
+A corrente de entrada de U3 (no máximo \SI{500}{\nano\ampere}) é desprezível frente a $I_Z$. Recalculando com o valor comercial nos extremos de $V_\mathrm{nr}$ e de $V_Z$:
+\begin{itemize}
+  \item $V_\mathrm{nr} = \SI{23}{\volt}$: $I_Z$ de \SI{9,45}{\milli\ampere} ($V_Z = \SI{12,6}{\volt}$) a \SI{10,55}{\milli\ampere} ($V_Z = \SI{11,4}{\volt}$);
+  \item $V_\mathrm{nr} = \SI{30}{\volt}$: $I_Z$ de \SI{15,8}{\milli\ampere} a \SI{16,9}{\milli\ampere}.
+\end{itemize}
+A potência no zener fica em no máximo $\SI{12,6}{\volt} \times \SI{15,8}{\milli\ampere} = \SI{0,2}{\watt}$, contra \SI{1}{\watt}. Em $R_Z$:
+\begin{equation}
+  P_{R_Z} = \frac{(V_\mathrm{nr,max} - V_{Z,\min})^2}{R_Z} = \frac{(30 - \num{11,4})^2}{\SI{1,1}{\kilo\ohm}} = \SI{315}{\milli\watt}
+  \;\Rightarrow\; \SI{1}{\watt}.
+\end{equation}
+
+% ------------------------------------------------------------%
+\subsection{Divisor de amostragem}
+% ------------------------------------------------------------%
+
+No regulador série com AmpOp, a tensão de saída é a do zener multiplicada pelo inverso da fração de amostragem \cite{boylestad,malvino2}. Chamando de $x$ a fração de $P_1$ abaixo do cursor:
+\begin{equation}
+  V_o = V_Z \frac{R_6 + P_1 + R_7}{R_7 + x P_1} = \frac{V_Z}{k}.
+  \label{eq:vo-reg}
+\end{equation}
+
+\paragraph{Critério.} A corrente do divisor foi fixada em torno de \SI{1}{\milli\ampere}, cerca de 2000 vezes a corrente de polarização de U3 e \SI{5}{\percent} da corrente de carga. Isso leva a um total de cerca de \SI{18}{\kilo\ohm}. Para obter \SI{18}{\volt} com $V_Z$ entre \SI{11,4}{\volt} e \SI{12,6}{\volt}, a fração $k$ deve poder variar pelo menos de $11{,}4/18 = \num{0,633}$ a $12{,}6/18 = \num{0,700}$.
+
+\paragraph{Cálculo.} Com $R_6 = \SI{4,7}{\kilo\ohm}$, $P_1 = \SI{2}{\kilo\ohm}$ (trimpot multivoltas) e $R_7 = \SI{10}{\kilo\ohm}$, o total é \SI{16,7}{\kilo\ohm}, com $I_\mathrm{div} = \SI{1,08}{\milli\ampere}$, e
+\begin{equation}
+  k_{\min} = \frac{R_7}{R_6 + P_1 + R_7} = \num{0,599}, \qquad
+  k_{\max} = \frac{R_7 + P_1}{R_6 + P_1 + R_7} = \num{0,719}.
+\end{equation}
+Com $V_Z = \SI{11,4}{\volt}$ a saída pode ser ajustada de \SI{15,9}{\volt} a \SI{19,0}{\volt}; com $V_Z = \SI{12,6}{\volt}$, de \SI{17,5}{\volt} a \SI{21,0}{\volt}. Os \SI{18}{\volt} ficam dentro da faixa nos dois extremos. Considerando resistores de \SI{1}{\percent} e trimpot de \SI{\pm 10}{\percent}, a faixa no pior caso vai de \num{0,610} a \num{0,711} e continua cobrindo o necessário. Com $V_Z$ nominal, o cursor fica em \SI{56,7}{\percent} do curso. As potências são de \SI{5,5}{\milli\watt} em $R_6$, \SI{12}{\milli\watt} em $R_7$ e \SI{2}{\milli\watt} em $P_1$.
+
+% ------------------------------------------------------------%
+\subsection{Transistor de passagem}
+% ------------------------------------------------------------%
+
+\paragraph{Pior caso.} O pior caso ocorre com $V_\mathrm{nr}$ máximo e corrente máxima. A potência no transistor de passagem de um regulador série é $(V_\mathrm{entrada} - V_o)\,I_C$ \cite{malvino2}:
+\begin{align}
+  I_{C,\max} &\approx I_{E,\max} = \SI{21,08}{\milli\ampere}, \\
+  V_{CE,\max} &= V_\mathrm{nr,max} - V_o = 30 - 18 = \SI{12}{\volt}, \\
+  P_{Q1} &= V_{CE,\max} \, I_{C,\max} = \SI{12}{\volt} \times \SI{21,08}{\milli\ampere} = \SI{253}{\milli\watt}. \label{eq:pq1}
+\end{align}
+Na partida, com $C_4$ descarregado, $V_{CE}$ pode chegar a $V_\mathrm{nr,max} = \SI{30}{\volt}$ por um instante.
+
+\paragraph{Requisitos do transistor.} Q1 deve ser um transistor NPN de média potência com $V_{CEO}$ de pelo menos \SI{30}{\volt}, já que $V_{CE}$ chega a $V_\mathrm{nr,max}$ na partida, corrente de coletor bem acima de \SI{21}{\milli\ampere} e dissipação compatível com o cálculo térmico abaixo. Os cálculos usaram os parâmetros da \autoref{tab:q1}, típicos de transistores NPN de média potência em encapsulamento plástico.
+
+\begin{table}[H]
+\centering
+\caption{Requisitos e parâmetros adotados para Q1.}
+\label{tab:q1}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+$V_{CEO}$ exigido & $\geq \SI{30}{\volt}$ \\
+$I_C$ exigido & $\geq \SI{21}{\milli\ampere}$ \\
+Dissipação sem dissipador & \SI{1,25}{\watt} ($T_A = \SI{25}{\celsius}$) \\
+Resistências térmicas & $\theta_{JA} = \SI{100}{\celsius\per\watt}$; $\theta_{JC} = \SI{10}{\celsius\per\watt}$ \\
+Temperatura máxima de junção & \SI{150}{\celsius} \\
+$h_{FE}$ mínimo & 25 ($I_C = \SI{5}{\milli\ampere}$); 40 ($I_C = \SI{150}{\milli\ampere}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cálculo térmico.} A temperatura de junção é $T_J = T_A + P\,(\theta_{JC} + \theta_{CS} + \theta_{SA})$ com dissipador, ou $T_J = T_A + P\,\theta_{JA}$ sem ele \cite{boylestad}. Com ambiente de \SI{40}{\celsius} e sem dissipador:
+\begin{equation}
+  T_J = 40 + 100 \times \num{0,253} = \SI{65}{\celsius} < \SI{150}{\celsius}.
+  \label{eq:tjq1}
+\end{equation}
+Para ver se um dissipador seria necessário, a resistência dissipador-ambiente exigida seria
+\begin{equation}
+  \theta_{SA} = \frac{T_{J,\max} - T_A}{P_{Q1}} - \theta_{JC} - \theta_{CS} = \frac{150 - 40}{\num{0,253}} - 10 - 1 \approx \SI{424}{\celsius\per\watt},
+\end{equation}
+muito acima dos \SI{100}{\celsius\per\watt} que o encapsulamento já oferece ao ar livre ($\theta_{CS} \approx \SI{1}{\celsius\per\watt}$ foi estimado para uma montagem com pasta térmica). \textbf{Q1 não precisa de dissipador.} A \SI{40}{\celsius}, o transistor pode dissipar sem dissipador $\SI{1,25}{\watt} \times (150 - 40)/(150 - 25) = \SI{1,1}{\watt}$.
+
+\paragraph{Proteção.} O regulador básico não tem limitação de corrente. A proteção adotada é o limite de corrente da fonte de bancada, ajustado em \SI{45}{\milli\ampere}, pouco acima da corrente máxima de entrada (\SI{40,8}{\milli\ampere} com $V_\mathrm{nr} = \SI{30}{\volt}$). Mesmo no caso pessimista de um curto na saída com a fonte mantendo \SI{30}{\volt}, Q1 conduziria o limite menos as correntes do zener e de U3, $\SI{45}{\milli\ampere} - \SI{16,9}{\milli\ampere} - \SI{2,8}{\milli\ampere} = \SI{25,3}{\milli\ampere}$, e dissiparia $\SI{30}{\volt} \times \SI{25,3}{\milli\ampere} = \SI{0,76}{\watt}$, com $T_J = \SI{116}{\celsius}$, abaixo do limite. Na prática a fonte entra em corrente constante e $V_\mathrm{nr}$ cai, reduzindo essa potência.
+
+% ------------------------------------------------------------%
+\subsection{Excitação}
+% ------------------------------------------------------------%
+
+\paragraph{Corrente de base.} Com o $h_{FE}$ mínimo adotado na \autoref{tab:q1} (25 em \SI{5}{\milli\ampere}, valor conservador para \SI{21}{\milli\ampere}) e $I_B = I_E/(\beta + 1)$ \cite{sedra-smith}:
+\begin{equation}
+  I_{B,\max} = \frac{I_{E,\max}}{h_{FE,\min} + 1} = \frac{\SI{21,08}{\milli\ampere}}{26} = \SI{0,81}{\milli\ampere}.
+  \label{eq:ibmax}
+\end{equation}
+Esse valor é \SI{3}{\percent} da corrente de saída de \SI{25}{\milli\ampere} do 741, então U3 fornece a corrente de base com folga.
+
+\paragraph{Resistor $R_B$.} Dois critérios limitam $R_B$:
+\begin{itemize}
+  \item a queda em $R_B$ com $I_{B,\max}$ deve caber no orçamento de \SI{1,3}{\volt} do passo~2: $R_B \leq \SI{1,3}{\volt}/\SI{0,81}{\milli\ampere} = \SI{1,61}{\kilo\ohm}$;
+  \item em um curto na saída, a base de Q1 fica presa em cerca de \SI{0,7}{\volt}, e a corrente que U3 entrega deve ficar abaixo dos \SI{25}{\milli\ampere} do 741: $R_B \geq (30 - 1 - \num{0,7})\,\si{\volt}/\SI{25}{\milli\ampere} = \SI{1,13}{\kilo\ohm}$.
+\end{itemize}
+Foi escolhido $R_B = \SI{1,5}{\kilo\ohm}$ (E12). Recalculando: queda de $\SI{0,81}{\milli\ampere} \times \SI{1,5}{\kilo\ohm} = \SI{1,21}{\volt}$ e corrente de falha de \SI{18,9}{\milli\ampere}. A saída de U3 precisa chegar a $18 + \num{0,7} + \num{1,21} = \SI{19,9}{\volt}$, o que exige $V_\mathrm{nr} \geq \SI{22,9}{\volt}$, coerente com os \SI{23}{\volt} do passo~2. U3 dissipa no máximo $\SI{30}{\volt} \times \SI{2,8}{\milli\ampere} + (30 - \num{19,9})\,\si{\volt} \times \SI{0,81}{\milli\ampere} \approx \SI{92}{\milli\watt}$.
+
+% ------------------------------------------------------------%
+\subsection{Capacitores de entrada e de saída}
+% ------------------------------------------------------------%
+
+\paragraph{$C_3$.} \SI{330}{\micro\farad}, eletrolítico de \SI{50}{\volt} (cerca de 1,7 vez $V_\mathrm{nr,max}$), positivo em $V_\mathrm{nr}$, com um cerâmico de \SI{100}{\nano\farad} em paralelo junto a Q1 e U3.
+
+\paragraph{$C_4$.} O capacitor de saída melhora a resposta a transitórios, mas também acrescenta um polo dentro do laço de realimentação. Esse polo é formado por $C_4$ e pela resistência de saída do seguidor de emissor, $(R_B + R_{o,741})/(\beta + 1) + r_e$, que fica entre cerca de \SI{7}{\ohm} e \SI{85}{\ohm} conforme a carga e o $h_{FE}$. Somado ao polo dominante do 741, ele pode deixar o laço com pouca margem de fase. A estabilidade foi avaliada pelo critério da margem de fase \cite{sedra-smith}, calculando o ganho de malha
+\begin{equation}
+  T(s) = A(s) \cdot k \cdot \frac{(\beta + 1) Z_L(s)}{R_{o,741} + R_B + r_\pi + (\beta + 1) Z_L(s)},
+  \label{eq:tloop}
+\end{equation}
+em que $A(s)$ é o ganho do 741 (polo dominante e GBW de \SI{1}{\mega\hertz}), $k = \num{0,667}$ é a fração de amostragem e $Z_L$ é a carga vista pelo emissor: carga resistiva, divisor, $C_4$ com sua resistência série equivalente (ESR) e os \SI{200}{\nano\farad} de desacoplamento do amplificador. A \autoref{tab:margem} mostra a menor margem de fase entre as cargas de vazio, \SI{10,9}{\milli\ampere} e \SI{20}{\milli\ampere} e $h_{FE}$ de 25 a 250.
+
+\begin{table}[H]
+\centering
+\caption{Menor margem de fase do laço do regulador em função de $C_4$ e da sua ESR.}
+\label{tab:margem}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{4}{c}{\textbf{ESR de $C_4$}} \\
+\cmidrule(lr){2-5}
+\textbf{$C_4$} & \SI{0,1}{\ohm} & \SI{0,5}{\ohm} & \SI{1}{\ohm} & \SI{2}{\ohm} \\
+\midrule
+Sem $C_4$ & \multicolumn{4}{c}{\SI{5}{\degree}} \\
+\SI{10}{\micro\farad} & \SI{5}{\degree} & \SI{20}{\degree} & \SI{38}{\degree} & \SI{63}{\degree} \\
+\SI{47}{\micro\farad} & \SI{9}{\degree} & \SI{42}{\degree} & \SI{68}{\degree} & \SI{72}{\degree} \\
+\SI{100}{\micro\farad} & \SI{13}{\degree} & \SI{56}{\degree} & \SI{78}{\degree} & \SI{72}{\degree} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sem $C_4$, ou com um capacitor de ESR muito baixa, a margem fica abaixo de \SI{15}{\degree} e o regulador tende a oscilar. A ESR cria um zero que devolve fase perto da frequência de cruzamento. Foi escolhido $C_4 = \SI{100}{\micro\farad}$, eletrolítico de uso geral (não de baixa ESR), de \SI{35}{\volt} (cerca de 1,9 vez $V_o$), positivo na saída. Com ESR a partir de \SI{0,5}{\ohm}, típica desse tipo de capacitor na faixa de alguns quilohertz, a margem fica acima de \SI{56}{\degree}. Se a simulação ou a bancada mostrarem oscilação ou sobressinal grande, a correção prevista é um resistor de \SI{1}{\ohm} em série com $C_4$, que garante margem acima de \SI{70}{\degree} independentemente do capacitor. Na simulação, a ESR de $C_4$ deve ser incluída como um resistor em série.
+
+% ------------------------------------------------------------%
+\subsection{Verificação complementar: regulação esperada}
+% ------------------------------------------------------------%
+
+\paragraph{Regulação de linha.} Uma variação de $V_\mathrm{nr}$ chega ao zener pelo divisor formado por $R_Z$ e pela resistência dinâmica $r_z$ do diodo \cite{malvino1}, e aparece na saída multiplicada por $1/k$. Somando a rejeição de fonte do 741 (\SI{77}{\decibel} no mínimo) \cite{ti-lm741}:
+\begin{equation}
+  \frac{\Delta V_o}{\Delta V_\mathrm{nr}} \approx \frac{r_z}{R_Z + r_z}\cdot\frac{1}{k} + \frac{10^{-77/20}}{k}
+  = \frac{20}{1120}\cdot\frac{1}{\num{0,667}} + \num{2,1e-4} = \num{2,7e-2}.
+  \label{eq:linha}
+\end{equation}
+De $V_\mathrm{nr} = \SI{23}{\volt}$ a \SI{30}{\volt}, $V_o$ varia cerca de \SI{189}{\milli\volt} (\SI{1,05}{\percent}), no limite do \SI{1}{\percent} pretendido. O resultado depende quase só da resistência dinâmica do zener, que foi estimada de forma conservadora; com os \SI{9}{\ohm} de catálogo a variação cairia para cerca de \SI{85}{\milli\volt}. Como $r_z/R_Z$ é aproximadamente $r_z I_Z/(V_\mathrm{nr} - V_Z)$ e o produto $r_z I_Z$ quase não muda com a corrente, mudar $I_Z$ não melhora esse valor. Uma ondulação de \SI{1}{\volt} pico a pico na entrada resulta em cerca de \SI{27}{\milli\volt} pico a pico na saída.
+
+\paragraph{Regulação de carga.} O ganho de malha em CC é $A_0 k = \num{200000} \times \num{0,667} \approx \num{133000}$. A resistência de saída do seguidor, de cerca de \SI{62}{\ohm} em malha aberta, cai para menos de \SI{1}{\milli\ohm} em malha fechada \cite{sedra-smith}, de modo que a variação de $V_o$ de vazio a \SI{20}{\milli\ampere} é desprezível. Na prática, a deriva térmica do zener (cerca de \SI{9}{\milli\volt\per\kelvin}, ou \SI{14}{\milli\volt\per\kelvin} na saída) pesa mais que a carga.
+
+\clearpage
+% ------------------------------------------------------------%
+\subsection{Resumo da Parte 2}
+% ------------------------------------------------------------%
+
+A \autoref{fig:esquema-reg} mostra o circuito completo do regulador com os valores calculados nesta seção, e a \autoref{tab:resumo-parte2} resume cada componente.
+
+\begin{figure}[H]
+\centering
+\resizebox{.95\linewidth}{!}{%
+\begin{circuitikz}[american, line width=0.6pt]
+  % Entrada e trilho de Vnr
+  \draw (0,3) node[ocirc]{} node[left]{$V_\mathrm{nr}$ (\SI{23}{\volt} a \SI{30}{\volt})};
+  \draw (1,3) to[C, l_={$C_3$ \SI{330}{\micro\farad}}] (1,1.2) node[ground]{};
+  \fill (1,3) circle (2pt);
+  % RZ e zener
+  \draw (2.5,3) to[R, l_=$R_Z$, a^=\SI{1,1}{\kilo\ohm}] (2.5,0.59) coordinate (Z);
+  \draw (2.5,-1.6) node[ground]{} to[zD, l={$D_Z$ \SI{12}{\volt}}] (Z);
+  \fill (2.5,3) circle (2pt) (Z) circle (2pt);
+  % U3
+  \draw (5,0.1) node[op amp, noinv input up] (U3) {\texttt{U3}};
+  \draw (Z) -- (U3.+);
+  \draw (U3.up) -- (U3.up |- {(0,3)});
+  \fill (U3.up |- {(0,3)}) circle (2pt);
+  \draw (U3.down) -- ++(0,-0.4) node[ground]{};
+  % RB e Q1
+  \draw (U3.out) to[R, l=$R_B$, a=\SI{1,5}{\kilo\ohm}] (7.6,0.1) -- (8.2,0.1);
+  \node[npn, anchor=B] (Q1) at (8.2,0.1) {};
+  \node[right] at (Q1.east) {Q1};
+  \draw (Q1.C) -- (Q1.C |- {(0,3)}) -- (0,3);
+  % Saída
+  \draw (Q1.E) |- (11,-1.2) coordinate (VO) -- (14.2,-1.2) node[ocirc]{} node[right]{$V_o = \SI{18}{\volt}$};
+  \fill (VO) circle (2pt);
+  % Divisor de amostragem
+  \draw (VO) to[R, l=$R_6$, a=\SI{4,7}{\kilo\ohm}] (11,-3) to[pR, n=P1, mirror, l^={$P_1$ \SI{2}{\kilo\ohm}}] (11,-4.8) to[R, l=$R_7$, a=\SI{10}{\kilo\ohm}] (11,-6.6) node[ground]{};
+  \draw (P1.wiper) -- (P1.wiper -| {(3.3,0)}) |- (U3.-);
+  % C4
+  \draw (12.8,-1.2) to[C, l={$C_4$ \SI{100}{\micro\farad}}] (12.8,-3) node[ground]{};
+  \fill (12.8,-1.2) circle (2pt);
+  \node[align=left, font=\footnotesize, anchor=north west] at (0,-5.0)
+    {U3: LM741, pino 7 em $V_\mathrm{nr}$, pino 4 no GND.\\
+     $C_3$ com \SI{100}{\nano\farad} cerâmico em paralelo.};
+\end{circuitikz}}
+\caption{Esquema do regulador série básico com os valores comerciais da Parte 2.}
+\label{fig:esquema-reg}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Resumo dos componentes do regulador.}
+\label{tab:resumo-parte2}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Designação} & \textbf{Calculado} & \textbf{Comercial} & \textbf{Resultado recalculado} \\
+\midrule
+$V_\mathrm{nr}$ & $\geq \SI{23}{\volt}$ & \SI{25}{\volt} nominal, \SI{30}{\volt} máximo & Margem de \SI{6}{\volt} até o 741 \\
+$C_3$ & $\geq \SI{282}{\micro\farad}$ & \SI{330}{\micro\farad} / \SI{50}{\volt} & $V_R \leq \SI{0,86}{\volt}$ com transformador \\
+$D_Z$ & & \SI{12}{\volt} / \SI{1}{\watt} & $V_Z = \SI{12}{\volt}$ \\
+$R_Z$ & \SI{1,1}{\kilo\ohm} & \SI{1,1}{\kilo\ohm} / \SI{1}{\watt} & $I_Z$ de \SI{9,45}{\milli\ampere} a \SI{16,9}{\milli\ampere} \\
+$R_6$ & & \SI{4,7}{\kilo\ohm} & \multirow{3}{*}{$I_\mathrm{div} = \SI{1,08}{\milli\ampere}$, ajuste de \SI{15,9}{\volt} a \SI{21,0}{\volt}} \\
+$P_1$ & & \SI{2}{\kilo\ohm} multivoltas & \\
+$R_7$ & & \SI{10}{\kilo\ohm} & \\
+Q1 & $P = \SI{253}{\milli\watt}$ & NPN de média potência & $T_J = \SI{65}{\celsius}$, sem dissipador \\
+$R_B$ & \SI{1,13}{\kilo\ohm} a \SI{1,61}{\kilo\ohm} & \SI{1,5}{\kilo\ohm} & Queda de \SI{1,21}{\volt} \\
+$C_4$ & por estabilidade & \SI{100}{\micro\farad} / \SI{35}{\volt} & Margem $\geq \SI{56}{\degree}$ (ESR $\geq \SI{0,5}{\ohm}$) \\
+\midrule
+\multicolumn{3}{l}{Regulação de linha (\SI{23}{\volt} a \SI{30}{\volt})} & \SI{189}{\milli\volt} (\SI{1,05}{\percent}) \\
+\multicolumn{3}{l}{Limite de corrente da fonte de bancada} & \SI{45}{\milli\ampere} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resistores sem potência indicada são de \SI{0,25}{\watt}, filme metálico \SI{1}{\percent}.

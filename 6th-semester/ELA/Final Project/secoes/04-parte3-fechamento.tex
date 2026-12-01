@@ -1,0 +1,93 @@
+% ------------------------------------------------------------%
+\section{Memorial de cálculo: Parte 3, fechamento}
+\label{sec:parte3}
+% ------------------------------------------------------------%
+
+Esta parte recalcula as grandezas principais com os valores comerciais e registra as hipóteses e margens adotadas nas Partes 1 e 2.
+
+% ------------------------------------------------------------%
+\subsection{Recálculo com os valores comerciais}
+% ------------------------------------------------------------%
+
+A \autoref{tab:recalculo} compara as grandezas recalculadas com os valores comerciais com a especificação. Os valores do amplificador vêm da solução nodal da \autoref{sec:parte1}, e os do regulador, das expressões da \autoref{sec:parte2}.
+
+\begin{table}[H]
+\centering
+\caption{Recálculo com os valores comerciais e comparação com a especificação.}
+\label{tab:recalculo}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.14\linewidth}}
+\toprule
+\textbf{Grandeza} & \textbf{Especificado} & \textbf{Recalculado} & \textbf{Situação} \\
+\midrule
+Ganho em \SI{800}{\hertz} & \SI{10}{\volt\per\volt} \SI{\pm 10}{\percent} & \SI{9,94}{\volt\per\volt} (\SI{-0,6}{\percent}) & Atende \\
+Corte inferior & \SI{80}{\hertz} \SI{\pm 10}{\percent} & \SI{79,0}{\hertz} (\SI{-1,3}{\percent}) & Atende \\
+Corte superior & \SI{8}{\kilo\hertz} \SI{\pm 10}{\percent} & \SI{8,15}{\kilo\hertz} (\SI{+1,8}{\percent}) & Atende \\
+Saída sem ceifamento & \SI{6}{\volt} de pico & Folga de \SI{3}{\volt} até o trilho (\SI{2,5}{\volt} no pior caso) & Atende no típico \\
+Tensões quiescentes & $\approx \SI{9}{\volt}$ & $\Vref = \SI{9,00}{\volt}$; $V_{O2}$ de \SI{8,8}{\volt} a \SI{9,5}{\volt} & Atende \\
+Tensão do regulador & \SI{18}{\volt} & Ajuste de \SI{15,9}{\volt} a \SI{21,0}{\volt}; \SI{18}{\volt} com $P_1$ em \SI{56,7}{\percent} & Atende \\
+Regulação de linha & $\leq \SI{1}{\percent}$ & \SI{189}{\milli\volt} (\SI{1,05}{\percent}), com $r_z$ estimada & No limite \\
+Regulação de carga & $\leq \SI{1}{\percent}$ & Desprezível (ganho de malha de \num{69000}) & Atende \\
+Estabilidade do regulador & Sem oscilação & Margem de fase $\geq \SI{56}{\degree}$ com ESR de $C_4 \geq \SI{0,5}{\ohm}$ & Atende, a confirmar \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Potências e tensões nominais.} A \autoref{tab:uso} mostra a fração da capacidade nominal usada por cada componente no pior caso. O maior uso de potência é o de $R_Z$ (\SI{32}{\percent}) e o maior uso de tensão é o de $C_3$ (\SI{60}{\percent}); todos os componentes ficam dentro das especificações.
+
+\begin{table}[H]
+\centering
+\caption{Uso da capacidade nominal dos componentes no pior caso.}
+\label{tab:uso}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Componente} & \textbf{Solicitação} & \textbf{Nominal} & \textbf{Uso} \\
+\midrule
+$R_Z$ & \SI{315}{\milli\watt} & \SI{1}{\watt} & \SI{32}{\percent} \\
+Q1 & \SI{253}{\milli\watt} & \SI{1,1}{\watt} a \SI{40}{\celsius} & \SI{23}{\percent} \\
+$D_Z$ & \SI{0,2}{\watt} & \SI{1}{\watt} & \SI{20}{\percent} \\
+U3 & \SI{92}{\milli\watt} & \SI{500}{\milli\watt} & \SI{18}{\percent} \\
+U2 & \SI{64}{\milli\watt} & \SI{500}{\milli\watt} & \SI{13}{\percent} \\
+U1 & \SI{50}{\milli\watt} & \SI{500}{\milli\watt} & \SI{10}{\percent} \\
+$R_L$ & \SI{15}{\milli\watt} & \SI{0,25}{\watt} & \SI{6}{\percent} \\
+$R_7$ (regulador) & \SI{12}{\milli\watt} & \SI{0,25}{\watt} & \SI{5}{\percent} \\
+Demais resistores & $\leq \SI{6}{\milli\watt}$ & \SI{0,25}{\watt} & $\leq \SI{2}{\percent}$ \\
+\midrule
+$C_3$ & \SI{30}{\volt} & \SI{50}{\volt} & \SI{60}{\percent} \\
+$C_4$ & \SI{18}{\volt} & \SI{35}{\volt} & \SI{51}{\percent} \\
+$C_B$, $C_\mathrm{out}$ & \SI{9}{\volt} & \SI{25}{\volt} & \SI{36}{\percent} \\
+Desacoplamento & \SI{30}{\volt} & \SI{50}{\volt} & \SI{60}{\percent} \\
+$C_1$, $C_2$, $C_f$ & $\leq \SI{10}{\volt}$ & \SI{50}{\volt} a \SI{100}{\volt} & $\leq \SI{12}{\percent}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------%
+\subsection{Hipóteses simplificadoras e margens de segurança}
+% ------------------------------------------------------------%
+
+\paragraph{Hipóteses.}
+\begin{itemize}
+  \item Os parâmetros do 741 especificados com $\pm\SI{15}{\volt}$ valem para \SI{18}{\volt} em fonte simples e, no regulador, para $V_\mathrm{nr}$ entre \SI{23}{\volt} e \SI{30}{\volt}.
+  \item O 741 foi modelado com polo único: ganho de \SI{200}{\volt\per\milli\volt}, $GBW = \SI{1}{\mega\hertz}$ e resistência de saída de \SI{75}{\ohm}. No regulador foi acrescentado um segundo polo em \SI{3}{\mega\hertz}.
+  \item Foram adotados os limites do LM741C (\SI{36}{\volt} de alimentação, $T_{J,\max} = \SI{100}{\celsius}$), os mais restritivos da folha de dados.
+  \item $V_{BE} = \SI{0,7}{\volt}$ constante e $h_{FE}$ mínimo de 25, especificado em \SI{5}{\milli\ampere}, usado para a corrente de \SI{21}{\milli\ampere}.
+  \item Zener de \SI{12}{\volt} com resistência dinâmica estimada em \SI{20}{\ohm} em \SI{10}{\milli\ampere}, a partir do valor de catálogo em \SI{21}{\milli\ampere}.
+  \item Capacitores ideais, exceto $C_4$, cuja ESR foi considerada na análise de estabilidade.
+  \item Temperatura ambiente de \SI{40}{\celsius} nos cálculos térmicos.
+  \item Gerador ideal com $R_s = \SI{50}{\ohm}$ e fonte de bancada sem ondulação. $C_3$ foi dimensionado mesmo assim para \SI{1}{\volt} pico a pico em \SI{120}{\hertz}.
+  \item A corrente média que a carga puxa da fonte foi calculada como a de uma senoide retificada em meia onda.
+\end{itemize}
+
+\paragraph{Margens de segurança.}
+\begin{itemize}
+  \item Corrente do regulador: projeto para \SI{20}{\milli\ampere} contra \SI{10,9}{\milli\ampere} de consumo de pico (1,8 vez).
+  \item Alimentação de U3: $V_\mathrm{nr,max} = \SI{30}{\volt}$ contra o limite de \SI{36}{\volt} (\SI{6}{\volt}).
+  \item Taxa de variação: \SI{0,5}{\volt\per\micro\second} disponíveis contra \SI{0,30}{\volt\per\micro\second} exigidos (1,7 vez).
+  \item Excursão de U2: \SI{3}{\volt} de folga até cada trilho contra cerca de \SI{2}{\volt} típicos que o 741 precisa.
+  \item Banda: \SI{99,9}{\percent} dos casos do Monte Carlo dentro de \SI{\pm 10}{\percent}.
+  \item Temperatura de junção de Q1: \SI{65}{\celsius} contra \SI{150}{\celsius}.
+  \item Limite de corrente da fonte: \SI{45}{\milli\ampere} contra \SI{40,8}{\milli\ampere} de consumo máximo do regulador.
+  \item Tensões nominais dos capacitores: no mínimo 1,7 vez a tensão aplicada.
+\end{itemize}

@@ -1,0 +1,109 @@
+% ------------------------------------------------------------%
+% Eletrônica I (ELA): Projeto final do Grupo C
+% Amplificador de dois estágios com 741 em +18 V
+% Baseado no template IFSC de Emerson Ribeiro de Mello
+% ------------------------------------------------------------%
+\documentclass[11pt]{ifscarticle}
+\usepackage{ifscutils}
+\sisetup{per-mode=symbol, group-digits=integer, retain-explicit-plus=true}
+\usepackage[alf]{abntex2cite} % Citações padrão ABNT
+
+\renewcommand*{\theusecase}{UC-\thesection.\arabic{usecase}}
+
+\usepackage{pifont}
+% Pacotes inseridos pelo usuário
+\usepackage{setspace} % espaçamento entre linhas
+\usepackage[american]{circuitikz} % esquemas
+\usepackage{pgfplots}             % gráficos
+\pgfplotsset{compat=1.17}
+\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={.}}
+\usepackage{float}
+
+% Atalhos usados no memorial
+\newcommand{\Vref}{V_{\mathrm{ref}}}
+\newcommand{\Vcc}{V_{\mathrm{CC}}}
+
+\AtBeginDocument{\thispagestyle{empty}}
+\begin{document}
+% ------------------------------------------------------------%
+% Capa
+% ------------------------------------------------------------%
+\begin{titlepage}
+\begin{center}
+% Logotipo do IFSC
+\includegraphics[scale=.7]{./figuras/ifsc-v}
+\vspace{4cm}
+
+\rule{\linewidth}{0.5pt} \\[6pt]
+\doublespacing
+% Título
+{\huge \bfseries Eletrônica I}\\ [4pt]
+
+% Subtítulo
+{\large Projeto do Grupo C: amplificador de dois estágios com 741 em +18\,V}\\
+
+\rule{\linewidth}{2pt}  \\[10pt]
+\vspace{1cm}
+\end{center}
+
+\begin{minipage}{.9\linewidth}
+
+% Nome do curso, disciplina e professor.
+\begin{minipage}{0.18\textwidth}
+\begin{flushleft} \large
+\textbf{Curso:}\\
+\textbf{Professor:}\\
+\end{flushleft}
+\end{minipage}~
+\begin{minipage}{0.8\textwidth}
+\begin{flushleft} \large
+Engenharia de Telecomunicações\\
+\mbox{}\\ % nome do professor
+\end{flushleft}
+\end{minipage}
+\end{minipage}
+\vspace{3cm}
+
+% Nome dos alunos
+\begin{minipage}{.9\linewidth}
+\begin{flushright}
+\textbf{alunos:}\\
+Victor E. de L. Guerra\\
+Caio Henrique Weber Porto\\
+\end{flushright}
+\end{minipage}
+\vfill
+
+\begin{center}
+São José, \today
+\end{center}
+
+\end{titlepage}
+\singlespacing
+% ------------------------------------------------------------%
+
+% ------------------------------------------------------------%
+% Sumário
+% ------------------------------------------------------------%
+\tableofcontents
+\clearpage
+% ------------------------------------------------------------%
+
+% ------------------------------------------------------------%
+% Conteúdo
+% ------------------------------------------------------------%
+\input{secoes/01-introducao}
+\input{secoes/02-parte1-amplificador}
+\input{secoes/03-parte2-regulador}
+\input{secoes/04-parte3-fechamento}
+% \input{secoes/05-simulacao}
+% \input{secoes/06-experimental}
+% \input{secoes/07-analise}
+
+% ------------------------------------------------------------%
+% Referências
+% ------------------------------------------------------------%
+\bibliographystyle{abntex2-alf}
+\bibliography{projeto}
+
+\end{document}

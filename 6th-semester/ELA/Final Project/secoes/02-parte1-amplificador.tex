@@ -1,0 +1,478 @@
+% ------------------------------------------------------------%
+\section{Memorial de cálculo: Parte 1, amplificador}
+\label{sec:parte1}
+% ------------------------------------------------------------%
+
+O memorial começa pelo amplificador, porque o consumo dele define a corrente que o regulador deve fornecer. As fórmulas usadas vêm da bibliografia da disciplina, principalmente de \citeonline{sedra-smith} e \citeonline{razavi}, com apoio de \citeonline{boylestad} e \citeonline{malvino1,malvino2}. Cada uma tem a fonte indicada no texto, e a \autoref{tab:fontes}, no fim da seção, reúne onde encontrar cada fórmula nos livros. As designações dos componentes seguem o esquema do enunciado, e o circuito completo com os valores calculados aparece no fim da seção, na \autoref{fig:esquema-amp}.
+
+% ------------------------------------------------------------%
+\subsection{Dados de partida}
+% ------------------------------------------------------------%
+
+Foi adotado o LM741, versão comercial do 741 e a de limites mais restritos entre as três da folha de dados \cite{ti-lm741}. Os parâmetros levantados estão na \autoref{tab:dados741}. A folha de dados especifica os parâmetros com $\pm\SI{15}{\volt}$; esses valores são usados como referência para a alimentação de \SI{18}{\volt} do projeto.
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros do LM741 usados no projeto \cite{ti-lm741}.}
+\label{tab:dados741}
+\begin{tabular}{p{.38\linewidth}p{.52\linewidth}}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+Tensão máxima de alimentação & $\pm\SI{18}{\volt}$ (\SI{36}{\volt} no total); faixa recomendada de $\pm\SI{10}{\volt}$ a $\pm\SI{18}{\volt}$ \\
+Excursão de saída ($\pm\SI{15}{\volt}$) & $R_L \geq \SI{10}{\kilo\ohm}$: $\pm\SI{14}{\volt}$ típico, $\pm\SI{12}{\volt}$ mínimo; \newline $R_L \geq \SI{2}{\kilo\ohm}$: $\pm\SI{13}{\volt}$ típico, $\pm\SI{10}{\volt}$ mínimo \\
+Faixa de modo comum ($\pm\SI{15}{\volt}$) & $\pm\SI{13}{\volt}$ típico, $\pm\SI{12}{\volt}$ mínimo \\
+Taxa de variação (\emph{slew rate}) & \SI{0,5}{\volt\per\micro\second} típico \\
+Produto ganho-banda & Não tabelado para o 741C. Pelo tempo de subida de \SI{0,3}{\micro\second}: $BW \approx 0{,}35/t_r \approx \SI{1,17}{\mega\hertz}$. Adotado $GBW = \SI{1}{\mega\hertz}$ \\
+Ganho em malha aberta & \SI{200}{\volt\per\milli\volt} típico \\
+Corrente de saída em curto & \SI{25}{\milli\ampere} típico \\
+Corrente quiescente & \SI{1,7}{\milli\ampere} típico, \SI{2,8}{\milli\ampere} máximo \\
+Corrente de polarização $I_B$ & \SI{80}{\nano\ampere} típico, \SI{500}{\nano\ampere} máximo \\
+Tensão de \emph{offset} $V_{OS}$ & \SI{2}{\milli\volt} típico, \SI{6}{\milli\volt} máximo \\
+Dissipação máxima & \SI{500}{\milli\watt}; $\theta_{JA} = \SI{100}{\celsius\per\watt}$ (PDIP); $T_{J,\max} = \SI{100}{\celsius}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{atencao}[Hipótese de alimentação]
+A especificação impõe \SI{18}{\volt} em fonte simples, o que equivale a $\pm\SI{9}{\volt}$ em relação a $\Vref$. Esse valor fica um pouco abaixo da alimentação mínima recomendada pela folha de dados ($\pm\SI{10}{\volt}$). O 741 funciona nessa condição, mas os parâmetros da \autoref{tab:dados741} foram medidos com $\pm\SI{15}{\volt}$, então excursão e taxa de variação precisam ser confirmadas na simulação e na bancada.
+\end{atencao}
+
+% ------------------------------------------------------------%
+\subsection{Ganho necessário}
+% ------------------------------------------------------------%
+
+A partir das amplitudes de entrada e de saída:
+\begin{equation}
+  |A_v| = \frac{v_o}{v_g} = \frac{\SI{6}{\volt}}{\SI{0,6}{\volt}} = \SI{10}{\volt\per\volt} \quad (20\log_{10} 10 = \SI{20}{\decibel}).
+  \label{eq:ganho}
+\end{equation}
+A definição de ganho de tensão e a conversão para decibéis seguem \citeonline[cap.~1]{sedra-smith}.
+
+O estágio 1 tem ganho unitário, então todo o ganho fica no estágio 2, que é inversor: $A_v = -10$.
+
+% ------------------------------------------------------------%
+\subsection{Viabilidade do 741}
+% ------------------------------------------------------------%
+
+\paragraph{Excursão de saída.} Com a saída polarizada em $\Vref = \SI{9}{\volt}$ e \SI{6}{\volt} de pico, a saída de U2 vai de \SI{3}{\volt} a \SI{15}{\volt}, sobrando \SI{3}{\volt} até cada trilho. A carga CA de U2 é $R_L \parallel R_f \approx \SI{1,19}{\kilo\ohm}$, um pouco mais pesada que a condição de \SI{2}{\kilo\ohm} da folha de dados. Na condição típica o 741 perde cerca de \SI{2}{\volt} por trilho, o que cabe na folga de \SI{3}{\volt}; no valor mínimo garantido (\SI{5}{\volt}) não caberia. A excursão é viável, com margem a confirmar nos passos 11 da simulação e 14 do ensaio.
+
+\paragraph{Faixa de modo comum.} As entradas de U1 ficam em $\SI{9}{\volt} \pm \SI{0,6}{\volt}$ e as de U2 em \SI{9}{\volt}. Ambas estão dentro da faixa de \SI{3}{\volt} a \SI{15}{\volt} (folga mínima de \SI{3}{\volt} até cada trilho).
+
+\paragraph{Taxa de variação.} Uma senoide $V_p \sin(2\pi f t)$ tem taxa de variação máxima $2\pi f V_p$, e a frequência mais alta em que o AmpOp entrega a amplitude $V_p$ sem distorção é a banda de potência plena, $f_M = SR/(2\pi V_p)$ \cite[cap.~2]{sedra-smith}. A maior exigência ocorre na maior amplitude e na maior frequência da banda:
+\begin{equation}
+  SR_\mathrm{exigido} = 2\pi f_H V_p = 2\pi \cdot \SI{8}{\kilo\hertz} \cdot \SI{6}{\volt} = \SI{0,30}{\volt\per\micro\second},
+  \label{eq:sr}
+\end{equation}
+ou \SI{0,33}{\volt\per\micro\second} se o corte superior subir \SI{10}{\percent}. Os dois valores ficam abaixo dos \SI{0,5}{\volt\per\micro\second} do 741, com folga de cerca de 1,6 vez. A banda de potência plena correspondente é $SR/(2\pi V_p) = \SI{13,3}{\kilo\hertz}$, acima de \SI{8}{\kilo\hertz}.
+
+\paragraph{Produto ganho-banda.} Para um AmpOp com polo dominante, a banda de \SI{-3}{\decibel} do inversor em malha fechada é a frequência de ganho unitário dividida por $1 + R_f/R_5$ \cite[cap.~2]{sedra-smith}. Para U2, $1 + R_f/R_5 = 11$, então o ganho em malha fechada começa a cair em
+\begin{equation}
+  f_{GBW} = \frac{GBW}{1 + R_f/R_5} = \frac{\SI{1}{\mega\hertz}}{11} \approx \SI{91}{\kilo\hertz},
+  \label{eq:gbw}
+\end{equation}
+cerca de 11 vezes acima do corte superior. Mesmo com essa distância o efeito não é desprezível: no passo~8 ele desloca o corte superior em cerca de \SI{8}{\percent}.
+
+\paragraph{Corrente de pico em $R_L$.} $i_{RL} = \SI{6}{\volt}/\SI{1200}{\ohm} = \SI{5}{\milli\ampere}$, somada a \SI{60}{\micro\ampere} em $R_f$. O valor está bem abaixo da corrente de saída de \SI{25}{\milli\ampere} do 741.
+
+% ------------------------------------------------------------%
+\subsection{Polarização (\texorpdfstring{$V_\mathrm{ref}$}{Vref})}
+% ------------------------------------------------------------%
+
+\paragraph{Critério.} A corrente do divisor deve ser bem maior que as correntes de polarização que passam pelo nó $\Vref$ (no máximo $2 \times \SI{500}{\nano\ampere} = \SI{1}{\micro\ampere}$) e bem menor que a corrente quiescente dos dois CIs ($2 \times \SI{1,7}{\milli\ampere} = \SI{3,4}{\milli\ampere}$).
+
+\paragraph{Cálculo.} Com $R_3 = R_4 = \SI{47}{\kilo\ohm}$ (E12, \SI{1}{\percent}):
+\begin{align}
+  I_\mathrm{div} &= \frac{\Vcc}{R_3 + R_4} = \frac{\SI{18}{\volt}}{\SI{94}{\kilo\ohm}} = \SI{191}{\micro\ampere}, \label{eq:idiv} \\
+  \Vref &= \Vcc \frac{R_4}{R_3 + R_4} = \SI{9,00}{\volt} \quad (\SI{8,91}{\volt} \text{ a } \SI{9,09}{\volt} \text{ com resistores de } \SI{1}{\percent}). \label{eq:vref}
+\end{align}
+As duas expressões são a lei de Ohm e o divisor de tensão. A corrente do divisor é cerca de 190 vezes a corrente de polarização e \SI{5,6}{\percent} da corrente quiescente.
+
+\paragraph{Capacitor $C_B$.} $C_B$ enxerga a resistência de Thévenin $R_3 \parallel R_4 = \SI{23,5}{\kilo\ohm}$ e forma com ela um circuito RC passa-baixas de constante de tempo única, com polo em $f = 1/(2\pi R C)$ e módulo $1/\sqrt{1 + (f/f_0)^2}$ \cite[cap.~1]{sedra-smith}. Para que a ondulação da fonte seja atenuada desde uma frequência bem abaixo do corte inferior, o polo foi colocado em \SI{1}{\hertz}, 80 vezes abaixo de \SI{80}{\hertz}:
+\begin{equation}
+  C_B \geq \frac{1}{2\pi (R_3 \parallel R_4) \cdot \SI{1}{\hertz}} = \SI{6,8}{\micro\farad} \;\Rightarrow\; C_B = \SI{10}{\micro\farad}
+  \;\Rightarrow\; f_{C_B} = \SI{0,68}{\hertz}.
+  \label{eq:cb}
+\end{equation}
+Com o valor comercial, a ondulação de \SI{120}{\hertz} da alimentação chega a $\Vref$ atenuada de
+\begin{equation}
+  \left|\frac{v_\mathrm{ref}}{v_\mathrm{cc}}\right|_{\SI{120}{\hertz}} = \frac{1}{2}\cdot\frac{1}{\sqrt{1 + (120/0{,}68)^2}} \approx \num{2,8e-3} \quad (\SI{-51}{\decibel}).
+  \label{eq:ripple}
+\end{equation}
+Em \SI{80}{\hertz} a impedância do nó $\Vref$ é de cerca de \SI{199}{\ohm}, desprezível frente a $R_2$, de modo que $C_B$ não altera o filtro.
+
+% ------------------------------------------------------------%
+\subsection{Resistores de ganho}
+% ------------------------------------------------------------%
+
+O ganho do amplificador inversor ideal é $-R_f/R_5$ \cite[cap.~2]{sedra-smith}. Escolhendo $R_5 = \SI{10}{\kilo\ohm}$ (E12):
+\begin{equation}
+  R_f = |A_v| \cdot R_5 = 10 \times \SI{10}{\kilo\ohm} = \SI{100}{\kilo\ohm} \quad (\text{E12}), \qquad A_{v2} = -\frac{R_f}{R_5} = -10.
+  \label{eq:inversor}
+\end{equation}
+Esse par foi escolhido também porque leva $C_f$ a um valor comercial com o corte superior centrado (passo~8). O estágio~1 é um seguidor de tensão, de ganho unitário \cite[cap.~2]{sedra-smith}; o cálculo nodal em \SI{800}{\hertz} dá $|v_{o1}/v_\mathrm{in}| = \num{0,9994}$, confirmando o ganho unitário. Com os valores comerciais o ganho do estágio~2 continua exatamente igual a 10.
+
+% ------------------------------------------------------------%
+\subsection{Resistência de entrada e efeito de \texorpdfstring{$R_s$}{Rs}}
+% ------------------------------------------------------------%
+
+Na banda média $C_1$ e $C_2$ se comportam como curtos. O nó entre eles fica então no mesmo potencial da entrada não inversora de U1 e, portanto, da sua saída. Como os dois terminais de $R_1$ ficam no mesmo potencial, não há corrente em $R_1$ e o gerador enxerga apenas $R_2$:
+\begin{equation}
+  R_\mathrm{in} \approx R_2 = \SI{51}{\kilo\ohm}.
+  \label{eq:rin}
+\end{equation}
+A solução nodal completa em \SI{800}{\hertz} resulta em $R_\mathrm{in} = \SI{50,4}{\kilo\ohm}$. Pelo modelo de amplificador com resistência de entrada $R_\mathrm{in}$ alimentado por uma fonte com resistência $R_s$ \cite[cap.~1]{sedra-smith}, a fração de $v_g$ que chega ao amplificador é
+\begin{equation}
+  \frac{v_\mathrm{in}}{v_g} = \frac{R_\mathrm{in}}{R_\mathrm{in} + R_s} = \frac{\SI{51}{\kilo\ohm}}{\SI{51}{\kilo\ohm} + \SI{50}{\ohm}} = \num{0,999},
+  \label{eq:vin}
+\end{equation}
+um erro de \SI{-0,1}{\percent}, muito menor que a tolerância de \SI{10}{\percent}. Não é preciso ajustar o passo~5.
+
+% ------------------------------------------------------------%
+\subsection{Corte inferior}
+% ------------------------------------------------------------%
+
+\paragraph{Filtro Sallen-Key.} O filtro Sallen-Key passa-altas de 2ª ordem com ganho unitário (filtro VCVS) e capacitores iguais está em \citeonline{malvino2}, no capítulo de filtros ativos, e o circuito Sallen-Key também é tratado em \citeonline{sedra-smith} e \citeonline{razavi}, nos capítulos de filtros. A nomenclatura dos resistores muda de um livro para outro: aqui $R_1$ é o resistor ligado à saída de U1 e $R_2$ o ligado a $\Vref$. Com ganho unitário e $C_1 = C_2 = C$, a função de transferência do estágio~1 é
+\begin{equation}
+  H_1(s) = \frac{s^2}{s^2 + s\dfrac{2}{R_2 C} + \dfrac{1}{R_1 R_2 C^2}},
+  \qquad f_0 = \frac{1}{2\pi C\sqrt{R_1 R_2}},
+  \qquad Q = \frac{1}{2}\sqrt{\frac{R_2}{R_1}}.
+  \label{eq:sk}
+\end{equation}
+Para resposta Butterworth, $Q = 1/\sqrt{2}$ \cite{malvino2}, o que exige $R_2 = 2R_1$ e leva a $f_0 = 1/(2\pi C R_1 \sqrt{2})$. Adotando $C = \SI{56}{\nano\farad}$:
+\begin{equation}
+  R_1 = \frac{1}{2\pi \cdot \SI{80}{\hertz} \cdot \SI{56}{\nano\farad} \cdot \sqrt{2}} = \SI{25,1}{\kilo\ohm}, \qquad R_2 = 2R_1 = \SI{50,2}{\kilo\ohm}.
+  \label{eq:sk-r}
+\end{equation}
+Valores comerciais: $R_1 = \SI{24}{\kilo\ohm}$ e $R_2 = \SI{51}{\kilo\ohm}$ (E24). Recalculando: $f_0 = \SI{81,2}{\hertz}$ e $Q = \num{0,729}$, próximo do Butterworth (pico de ganho desprezível).
+
+O valor de $C$ foi escolhido por iteração. Com \SI{68}{\nano\farad} ou \SI{47}{\nano\farad}, os pares comerciais mais próximos levavam o corte do conjunto para \SI{77}{\hertz} ou para \SI{85}{\hertz}; com \SI{56}{\nano\farad} o corte fica em \SI{79}{\hertz}. Manter $R_2$ na faixa de \SI{50}{\kilo\ohm} também limita o desvio CC causado por $I_B R_2$, que é multiplicado por 10 no estágio~2 (ver \autoref{sec:desvio-cc}). Nas vizinhanças do Butterworth, o corte de \SI{-3}{\decibel} depende quase só do produto $R_2 C$ e pouco de $R_1$.
+
+\paragraph{Efeito de $R_s$.} $R_s$ fica em série com $C_1$. Em \SI{80}{\hertz}, $|Z_{C_1}| = \SI{35,5}{\kilo\ohm}$, então $R_s$ representa \SI{0,14}{\percent} da impedância do ramo e não altera o corte.
+
+\paragraph{Polo de $C_\mathrm{out}$.} O capacitor de acoplamento de saída forma um polo passa-altas em $1/[2\pi (R_o + R_L) C]$ \cite{boylestad}, no capítulo de resposta em frequência. Como a resistência de saída $R_o$ do AmpOp realimentado é praticamente nula, sobra $R_L$. Para ficar pelo menos uma década abaixo do corte inferior:
+\begin{equation}
+  C_\mathrm{out} \geq \frac{1}{2\pi \cdot \SI{8}{\hertz} \cdot \SI{1200}{\ohm}} = \SI{16,6}{\micro\farad} \;\Rightarrow\; C_\mathrm{out} = \SI{22}{\micro\farad}
+  \;\Rightarrow\; f_{C_\mathrm{out}} = \SI{6,0}{\hertz}.
+  \label{eq:cout}
+\end{equation}
+
+\paragraph{Tipo, polaridade e tensão dos capacitores.} A \autoref{tab:capacitores} resume a especificação, a partir das tensões CC de cada nó ($\Vref \approx \SI{9}{\volt}$ e saídas de U1 e U2 em torno de \SI{9}{\volt}).
+
+\begin{table}[H]
+\centering
+\caption{Especificação dos capacitores do amplificador.}
+\label{tab:capacitores}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Capacitor} & \textbf{Valor} & \textbf{Tipo} & \textbf{Tensão CC} & \textbf{Polaridade / tensão nominal} \\
+\midrule
+$C_1$ & \SI{56}{\nano\farad} \SI{\pm 5}{\percent} & Poliéster & \SI{9}{\volt} & Sem polaridade, \SI{100}{\volt} \\
+$C_2$ & \SI{56}{\nano\farad} \SI{\pm 5}{\percent} & Poliéster & $\approx \SI{0}{\volt}$ & Sem polaridade, \SI{100}{\volt} \\
+$C_f$ & \SI{180}{\pico\farad} \SI{\pm 5}{\percent} & Cerâmico C0G & $\approx \SI{0}{\volt}$ & Sem polaridade, \SI{50}{\volt} \\
+$C_B$ & \SI{10}{\micro\farad} & Eletrolítico & \SI{9}{\volt} & Positivo em $\Vref$, \SI{25}{\volt} \\
+$C_\mathrm{out}$ & \SI{22}{\micro\farad} & Eletrolítico & \SI{9}{\volt} & Positivo do lado de U2, \SI{25}{\volt} \\
+Desacoplamento & \SI{100}{\nano\farad} & Cerâmico X7R & \SI{18}{\volt} & Sem polaridade, \SI{50}{\volt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------%
+\subsection{Corte superior}
+% ------------------------------------------------------------%
+
+\paragraph{Primeira aproximação.} Considerando o AmpOp ideal, o inversor com $R_f \parallel C_f$ na realimentação é um passa-baixas de primeira ordem com polo em $1/(2\pi R_f C_f)$ \cite[cap.~2]{sedra-smith}, \cite{malvino2}:
+\begin{equation}
+  C_f = \frac{1}{2\pi R_f f_H} = \frac{1}{2\pi \cdot \SI{100}{\kilo\ohm} \cdot \SI{8}{\kilo\hertz}} = \SI{199}{\pico\farad}.
+  \label{eq:cf1}
+\end{equation}
+
+\paragraph{Efeito do produto ganho-banda.} Com ganho em malha aberta finito $A$, o ganho do inversor passa a ser \cite[cap.~2]{sedra-smith}
+\begin{equation}
+  A_{v2} = \frac{-Z_f/R_5}{1 + \dfrac{1 + Z_f/R_5}{A}},
+  \label{eq:inv-finito}
+\end{equation}
+que no livro aparece com $R_2$ no lugar de $Z_f$. Usando o modelo de polo único do mesmo capítulo, $A(s) \approx \omega_T/s$ com $\omega_T = 2\pi \cdot GBW$, e substituindo $Z_f = R_f/(1 + sR_fC_f)$, com $k = R_f/R_5$ e $\tau = R_f C_f$:
+\begin{equation}
+  A_{v2}(s) = \frac{-k}{1 + s\left(\tau + \dfrac{1+k}{\omega_T}\right) + s^2\dfrac{\tau}{\omega_T}}.
+  \label{eq:av2s}
+\end{equation}
+O termo $(1+k)/\omega_T = 11/(2\pi \cdot \SI{1}{\mega\hertz}) = \SI{1,75}{\micro\second}$ se soma diretamente à constante de tempo $\tau$. O segundo polo fica perto de \SI{1}{\mega\hertz} e pode ser desprezado. Com $C_f = \SI{199}{\pico\farad}$ ($\tau = \SI{19,9}{\micro\second}$), o corte cairia para $1/(2\pi \cdot \SI{21,6}{\micro\second}) = \SI{7,35}{\kilo\hertz}$, ou seja, \SI{8}{\percent} abaixo do especificado. Como o efeito é próximo do corte, $C_f$ foi corrigido para que a soma das duas constantes de tempo dê o corte desejado:
+\begin{equation}
+  R_f C_f = \frac{1}{2\pi \cdot \SI{8}{\kilo\hertz}} - \frac{1+k}{\omega_T} = \SI{19,89}{\micro\second} - \SI{1,75}{\micro\second} = \SI{18,14}{\micro\second}
+  \;\Rightarrow\; C_f = \SI{181}{\pico\farad} \;\Rightarrow\; C_f = \SI{180}{\pico\farad}.
+  \label{eq:cf2}
+\end{equation}
+Recalculando com o valor comercial (E12):
+\begin{equation}
+  f_H \approx \frac{1}{2\pi(\SI{18,0}{\micro\second} + \SI{1,75}{\micro\second})} = \SI{8,06}{\kilo\hertz}.
+  \label{eq:fh}
+\end{equation}
+O GBW do 741 varia bastante de uma unidade para outra. Para $GBW$ entre \SI{0,5}{\mega\hertz} e \SI{1,5}{\mega\hertz}, a mesma expressão dá $f_H$ entre \SI{7,40}{\kilo\hertz} e \SI{8,30}{\kilo\hertz}, dentro da tolerância de \SI{10}{\percent}.
+
+% ------------------------------------------------------------%
+\subsection{Banda resultante}
+% ------------------------------------------------------------%
+
+Os polos dos dois estágios e de $C_\mathrm{out}$ foram combinados resolvendo o circuito completo por análise nodal: gerador com $R_s$, filtro Sallen-Key, rede de $\Vref$ com $C_B$, U1 e U2 com ganho de \SI{200}{\volt\per\milli\volt}, $GBW = \SI{1}{\mega\hertz}$ e resistência de saída de \SI{75}{\ohm}, além de $C_\mathrm{out}$ e $R_L$. A \autoref{fig:bode-calc} mostra a resposta de $v_o/v_g$ e da saída de U1 (filtro isolado), e a \autoref{tab:banda} compara os resultados com a especificação. O ganho de referência foi tomado em \SI{800}{\hertz}, a média geométrica da banda especificada ($\sqrt{80 \times 8000}$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  name=mag, width=.92\linewidth, height=6cm,
+  xmin=1, xmax=1e6, ymin=-60, ymax=30,
+  ylabel={Módulo (\si{\decibel})},
+  xticklabels={}, grid=both, minor grid style={gray!15}, major grid style={gray!40},
+  legend style={font=\footnotesize, at={(0.5,0.04)}, anchor=south},
+]
+  \addplot[thick, blue] table[x=f, y=mag] {dados/bode_vo.dat};
+  \addlegendentry{$v_o/v_g$}
+  \addplot[thick, red, dashed] table[x=f, y=mag] {dados/bode_u1.dat};
+  \addlegendentry{$v_{o1}/v_g$ (saída de U1)}
+  \addplot[densely dotted, black] coordinates {(1,16.94) (1e6,16.94)};
+  \addlegendentry{\SI{-3}{\decibel} do conjunto}
+  \addplot[densely dotted, gray] coordinates {(79,-60) (79,30)};
+  \addplot[densely dotted, gray] coordinates {(8147,-60) (8147,30)};
+\end{semilogxaxis}
+\begin{semilogxaxis}[
+  at={(mag.below south west)}, anchor=north west, yshift=-2mm,
+  width=.92\linewidth, height=5cm,
+  xmin=1, xmax=1e6, ymin=-360, ymax=200, ytick={-360,-270,-180,-90,0,90,180},
+  xlabel={Frequência (\si{\hertz})}, ylabel={Fase (\si{\degree})},
+  grid=both, minor grid style={gray!15}, major grid style={gray!40},
+]
+  \addplot[thick, blue] table[x=f, y=fase] {dados/bode_vo.dat};
+  \addplot[thick, red, dashed] table[x=f, y=fase] {dados/bode_u1.dat};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Resposta em frequência calculada com os valores comerciais (GBW de \SI{1}{\mega\hertz}).}
+\label{fig:bode-calc}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Banda resultante calculada com os valores comerciais.}
+\label{tab:banda}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Grandeza} & \textbf{Especificado} & \textbf{Calculado} & \textbf{Erro} \\
+\midrule
+Ganho em \SI{800}{\hertz} & \SI{10}{\volt\per\volt} (\SI{20}{\decibel}) & \SI{9,94}{\volt\per\volt} (\SI{19,95}{\decibel}) & \SI{-0,6}{\percent} \\
+Corte inferior $f_L$ & \SI{80}{\hertz} & \SI{79,0}{\hertz} & \SI{-1,3}{\percent} \\
+Corte superior $f_H$ & \SI{8}{\kilo\hertz} & \SI{8,15}{\kilo\hertz} & \SI{+1,8}{\percent} \\
+Fase em \SI{800}{\hertz} & \SI{180}{\degree} (inversor) & \SI{-177}{\degree} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O ganho em \SI{800}{\hertz} fica \SI{0,6}{\percent} abaixo de 10 porque a banda tem só duas décadas: nessa frequência o polo superior já atenua \SI{0,5}{\percent}, e $R_s$ mais \SI{0,1}{\percent}.
+
+\paragraph{Sensibilidade às tolerâncias.} Para estimar a margem, o mesmo modelo foi avaliado em 1500 combinações aleatórias: resistores com \SI{\pm 1}{\percent}, $C_1$, $C_2$ e $C_f$ com \SI{\pm 5}{\percent}, eletrolíticos com \SI{\pm 20}{\percent} e GBW uniforme entre \SI{0,6}{\mega\hertz} e \SI{1,4}{\mega\hertz}. Os resultados estão na \autoref{tab:mc}. O corte superior é o mais sensível, por causa do GBW, mas praticamente todos os casos ficam dentro da tolerância. Isso exige capacitores de \SI{5}{\percent}: com \SI{10}{\percent} em $C_1$, $C_2$ e $C_f$ a margem acabaria.
+
+\begin{table}[H]
+\centering
+\caption{Faixa de variação com as tolerâncias dos componentes (Monte Carlo, 1500 casos).}
+\label{tab:mc}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Grandeza} & \textbf{Mínimo} & \textbf{Máximo} & \textbf{Casos dentro de \SI{\pm 10}{\percent}} \\
+\midrule
+Ganho & \SI{-2,5}{\percent} & \SI{+1,4}{\percent} & \SI{100}{\percent} \\
+$f_L$ & \SI{-6,4}{\percent} & \SI{+4,1}{\percent} & \SI{100}{\percent} \\
+$f_H$ & \SI{-7,8}{\percent} & \SI{+10,4}{\percent} & \SI{99,9}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------%
+\subsection{Consumo do amplificador}
+% ------------------------------------------------------------%
+
+\begin{itemize}
+  \item Corrente quiescente dos dois 741: $2 \times \SI{1,7}{\milli\ampere} = \SI{3,4}{\milli\ampere}$ típico ($2 \times \SI{2,8}{\milli\ampere} = \SI{5,6}{\milli\ampere}$ máximo).
+  \item Divisor de $\Vref$: \SI{0,19}{\milli\ampere}.
+  \item Carga: \SI{5}{\milli\ampere} de pico. Como a fonte só entrega corrente à carga no semiciclo positivo (no negativo, U2 drena a corrente para o GND), a corrente média vinda da alimentação é a de uma senoide retificada em meia onda, $I_p/\pi = \SI{1,6}{\milli\ampere}$ \cite{malvino1}, \cite{boylestad}.
+  \item Ramos de $R_5$ e $R_f$: \SI{60}{\micro\ampere} de pico cada, desprezíveis.
+\end{itemize}
+
+\begin{align}
+  I_\mathrm{média,típ} &\approx \SI{3,4}{\milli\ampere} + \SI{0,19}{\milli\ampere} + \SI{1,6}{\milli\ampere} = \SI{5,2}{\milli\ampere}, \label{eq:consumo1} \\
+  I_\mathrm{pico,máx} &\approx \SI{5,6}{\milli\ampere} + \SI{0,19}{\milli\ampere} + \SI{5,1}{\milli\ampere} = \SI{10,9}{\milli\ampere}. \label{eq:consumo}
+\end{align}
+
+Com uma margem de segurança de cerca de 1,8 vez sobre o pior caso, \textbf{o regulador será dimensionado para fornecer \SI{20}{\milli\ampere}} ao amplificador. Para os ensaios do regulador isolado, a carga resistiva equivalente ao consumo de pico do amplificador é $\SI{18}{\volt}/\SI{10,9}{\milli\ampere} \approx \SI{1,65}{\kilo\ohm}$.
+
+% ------------------------------------------------------------%
+\subsection{Potências e especificações}
+% ------------------------------------------------------------%
+
+\paragraph{Resistores.} As potências dissipadas estão na \autoref{tab:potencias}. Todos ficam muito abaixo de \SI{0,25}{\watt}, então foram especificados resistores de filme metálico de \SI{0,25}{\watt} e \SI{1}{\percent}.
+
+\begin{table}[H]
+\centering
+\caption{Potência dissipada nos resistores (sinal de \SI{6}{\volt} de pico na saída).}
+\label{tab:potencias}
+\small
+\begin{tabular}{p{.22\linewidth}p{.29\linewidth}p{.25\linewidth}p{.14\linewidth}}
+\toprule
+\textbf{Resistor} & \textbf{Condição} & \textbf{Potência} & \textbf{Especificado} \\
+\midrule
+$R_3$, $R_4$ & \SI{9}{\volt} CC sobre cada um & $9^2/\SI{47}{\kilo\ohm} = \SI{1,7}{\milli\watt}$ & \SI{0,25}{\watt}, \SI{1}{\percent} \\
+$R_1$ & Mesmo potencial nos dois terminais & $< \SI{0,1}{\milli\watt}$ & \SI{0,25}{\watt}, \SI{1}{\percent} \\
+$R_2$ & \SI{0,6}{\volt} de pico & \SI{3,5}{\micro\watt} & \SI{0,25}{\watt}, \SI{1}{\percent} \\
+$R_5$ & \SI{0,6}{\volt} de pico & \SI{18}{\micro\watt} & \SI{0,25}{\watt}, \SI{1}{\percent} \\
+$R_f$ & \SI{6}{\volt} de pico & \SI{0,18}{\milli\watt} & \SI{0,25}{\watt}, \SI{1}{\percent} \\
+$R_L$ (carga de ensaio) & \SI{6}{\volt} de pico & $6^2/(2 \cdot 1200) = \SI{15}{\milli\watt}$ & \SI{0,25}{\watt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{AmpOps.} U1 dissipa praticamente só a potência quiescente, $\SI{18}{\volt} \times \SI{2,8}{\milli\ampere} \approx \SI{50}{\milli\watt}$ no pior caso. Em U2 soma-se a dissipação do estágio de saída, que é um push-pull classe AB. Com a saída polarizada em \SI{9}{\volt}, cada transistor de saída trabalha como se tivesse uma fonte de \SI{9}{\volt}, e vale a expressão da dissipação do estágio classe B com fonte simétrica $\pm V_{CC}$ \cite{sedra-smith}, \cite{razavi}, nos capítulos de estágios de saída:
+\begin{equation}
+  P_D = \frac{2}{\pi}\frac{\hat{V}_o}{R_{L,ca}} V_{CC} - \frac{\hat{V}_o^2}{2R_{L,ca}}
+  = \frac{2}{\pi}\cdot\frac{\SI{6}{\volt}}{\SI{1186}{\ohm}}\cdot\SI{9}{\volt} - \frac{(\SI{6}{\volt})^2}{2 \cdot \SI{1186}{\ohm}}
+  = \SI{29,0}{\milli\watt} - \SI{15,2}{\milli\watt} \approx \SI{14}{\milli\watt},
+  \label{eq:pd}
+\end{equation}
+com $V_{CC} = \SI{9}{\volt}$, $\hat{V}_o = \SI{6}{\volt}$ e carga CA $R_{L,ca} = R_L \parallel R_f = \SI{1186}{\ohm}$. U2 dissipa então cerca de \SI{64}{\milli\watt}, contra o limite de \SI{500}{\milli\watt}. A temperatura de junção sai da relação da folha de dados \cite{ti-lm741}, com ambiente de \SI{40}{\celsius}:
+\begin{equation}
+  T_J = T_A + \theta_{JA} P_D = 40 + 100 \times \num{0,064} \approx \SI{46}{\celsius},
+  \label{eq:tj}
+\end{equation}
+abaixo dos \SI{100}{\celsius} do 741C.
+
+% ------------------------------------------------------------%
+\subsection{Verificação complementar: desvio CC na saída}
+\label{sec:desvio-cc}
+% ------------------------------------------------------------%
+
+Como o acoplamento entre os estágios é direto, qualquer erro CC na saída de U1 aparece multiplicado por 10 na saída de U2. A corrente de polarização entra pelos pinos do 741 (entrada com transistores NPN). Em um inversor, a tensão de \emph{offset} aparece na saída multiplicada por $1 + R_f/R_5$ e a corrente de polarização da entrada inversora produz $I_B R_f$ \cite[cap.~2]{sedra-smith}. Aplicando essas duas expressões a cada estágio e somando os efeitos por superposição:
+\begin{equation}
+  V_{O2} = \Vref + 11\,V_{OS2} - 10\,V_{OS1} + 10\,I_{B1} R_2 + I_{B2} R_f.
+  \label{eq:offset}
+\end{equation}
+\begin{itemize}
+  \item Típico ($I_B = \SI{80}{\nano\ampere}$, $V_{OS} = \SI{2}{\milli\volt}$): termos de $I_B$ somam \SI{+49}{\milli\volt} e os de $V_{OS}$, $\pm\SI{42}{\milli\volt}$. $V_{O2} \approx \SI{9,05}{\volt}$.
+  \item Pior caso ($I_B = \SI{500}{\nano\ampere}$, $V_{OS} = \SI{6}{\milli\volt}$, $\Vref$ com \SI{1}{\percent}): termos de $I_B$ somam até \SI{+305}{\milli\volt}, os de $V_{OS}$, $\pm\SI{126}{\milli\volt}$, e o divisor, $\pm\SI{90}{\milli\volt}$. $V_{O2}$ fica entre \SI{8,8}{\volt} e \SI{9,5}{\volt}.
+\end{itemize}
+No pior caso, a folga até o trilho superior cai de \SI{3}{\volt} para cerca de \SI{2,5}{\volt}. A saída continua em torno de metade da alimentação, como pede a especificação, e a excursão deve ser conferida na simulação e na bancada considerando essa folga menor.
+
+\clearpage
+% ------------------------------------------------------------%
+\subsection{Resumo da Parte 1}
+% ------------------------------------------------------------%
+
+A \autoref{fig:esquema-amp} mostra o circuito completo do amplificador com os valores comerciais calculados nesta seção, e a \autoref{tab:resumo-parte1} resume cada componente.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{circuitikz}[american, line width=0.6pt]
+  % AmpOps
+  \draw (7,0) node[op amp] (U1) {\texttt{U1}};
+  \draw (13.2,-0.49) node[op amp] (U2) {\texttt{U2}};
+  % Gerador, Rs, C1, C2
+  \draw (0,-3) node[ground]{} to[sV, l=$v_g$] (0,-0.49)
+        to[R, l=$R_s$, a=\SI{50}{\ohm}] (2,-0.49)
+        to[C, l=$C_1$, a=\SI{56}{\nano\farad}] (3.8,-0.49) coordinate (A)
+        to[C, l=$C_2$, a=\SI{56}{\nano\farad}] (5.4,-0.49) coordinate (B)
+        -- (U1.+);
+  \fill (A) circle (2pt) (B) circle (2pt);
+  % R1 (realimentação do filtro)
+  \draw (A) to[R, l=$R_1$, a=\SI{24}{\kilo\ohm}] (3.8,2.2) -- (8.8,2.2) -- (8.8,0);
+  % seguidor
+  \draw (U1.-) |- (8.8,1.1);
+  \fill (8.8,1.1) circle (2pt);
+  \draw (U1.out) -- (8.8,0);
+  \fill (8.8,0) circle (2pt);
+  % R2 para Vref
+  \draw (B) to[R, l_=$R_2$, a^=\SI{51}{\kilo\ohm}] (5.4,-4.2);
+  % Rede de Vref
+  \draw (2.6,-2.6) node[vcc]{\SI{18}{\volt}} to[R, l_=$R_3$, a^=\SI{47}{\kilo\ohm}] (2.6,-4.2) coordinate (VR)
+        to[R, l_={$R_4$ \SI{47}{\kilo\ohm}}] (2.6,-6) node[ground]{};
+  \draw (VR) -- (4.6,-4.2) to[C, l^={$C_B$ \SI{10}{\micro\farad}}] (4.6,-6) node[ground]{};
+  \draw (VR) -- (11.4,-4.2) |- (U2.+);
+  \fill (VR) circle (2pt) (4.6,-4.2) circle (2pt) (5.4,-4.2) circle (2pt);
+  \node[below] at (8.4,-4.2) {$\Vref$ (comum aos dois estágios)};
+  % Estágio 2
+  \draw (8.8,0) to[R, l=$R_5$, a=\SI{10}{\kilo\ohm}] (11.4,0) coordinate (N2) -- (U2.-);
+  \fill (N2) circle (2pt);
+  \draw (N2) -- (11.4,1.4) to[R, l_={$R_f$ \SI{100}{\kilo\ohm}}] (15,1.4) -- (15,-0.49);
+  \draw (11.4,1.4) -- (11.4,2.8) to[C, l^={$C_f$ \SI{180}{\pico\farad}}] (15,2.8) -- (15,1.4);
+  \fill (11.4,1.4) circle (2pt) (15,1.4) circle (2pt);
+  \draw (U2.out) -- (15,-0.49);
+  \fill (15,-0.49) circle (2pt);
+  % Saída
+  \draw (15,-0.49) to[C, l=$C_\mathrm{out}$, a=\SI{22}{\micro\farad}] (17.2,-0.49) to[short, -o] (18.4,-0.49) node[right] {$v_o$};
+  \draw (17.2,-0.49) to[R, l_=$R_L$, a^=\SI{1,2}{\kilo\ohm}] (17.2,-3) node[ground]{};
+  \fill (17.2,-0.49) circle (2pt);
+  \node[align=left, font=\footnotesize, anchor=north west] at (11.6,-4.9)
+    {U1 e U2: LM741, pino 7 em \SI{18}{\volt}, pino 4 no GND.\\
+     Cada CI com \SI{100}{\nano\farad} cerâmico entre o pino 7 e o GND.};
+\end{circuitikz}}
+\caption{Esquema do amplificador com os valores comerciais da Parte 1.}
+\label{fig:esquema-amp}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Resumo dos componentes do amplificador.}
+\label{tab:resumo-parte1}
+\begin{tabular}{llll}
+\toprule
+\textbf{Designação} & \textbf{Calculado} & \textbf{Comercial} & \textbf{Resultado recalculado} \\
+\midrule
+$R_3$, $R_4$ & \multicolumn{1}{l}{por critério} & \SI{47}{\kilo\ohm} (E12) & $I_\mathrm{div} = \SI{191}{\micro\ampere}$, $\Vref = \SI{9,00}{\volt}$ \\
+$C_B$ & $\geq \SI{6,8}{\micro\farad}$ & \SI{10}{\micro\farad} & $f_{C_B} = \SI{0,68}{\hertz}$ \\
+$R_5$ & escolhido & \SI{10}{\kilo\ohm} (E12) & \\
+$R_f$ & \SI{100}{\kilo\ohm} & \SI{100}{\kilo\ohm} (E12) & $A_v = -10$ \\
+$C_1$, $C_2$ & escolhido & \SI{56}{\nano\farad} (E12) & \\
+$R_1$ & \SI{25,1}{\kilo\ohm} & \SI{24}{\kilo\ohm} (E24) & $f_0 = \SI{81,2}{\hertz}$ \\
+$R_2$ & \SI{50,2}{\kilo\ohm} & \SI{51}{\kilo\ohm} (E24) & $Q = \num{0,729}$ \\
+$C_\mathrm{out}$ & $\geq \SI{16,6}{\micro\farad}$ & \SI{22}{\micro\farad} & $f_{C_\mathrm{out}} = \SI{6,0}{\hertz}$ \\
+$C_f$ & \SI{181}{\pico\farad} & \SI{180}{\pico\farad} (E12) & $f_H = \SI{8,06}{\kilo\hertz}$ \\
+\midrule
+\multicolumn{3}{l}{Conjunto (solução nodal)} & \SI{9,94}{\volt\per\volt}, \SI{79,0}{\hertz} a \SI{8,15}{\kilo\hertz} \\
+\multicolumn{3}{l}{Corrente para o regulador} & \SI{10,9}{\milli\ampere} de pico, projeto com \SI{20}{\milli\ampere} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+% ------------------------------------------------------------%
+\subsection{Fontes das fórmulas}
+% ------------------------------------------------------------%
+
+A \autoref{tab:fontes} indica, para cada equação da Parte 1, o livro da bibliografia da disciplina e o assunto onde a fórmula aparece. As equações marcadas como dedução foram obtidas a partir das fórmulas citadas, aplicadas ao circuito do projeto.
+
+\begin{table}[H]
+\centering
+\caption{Fontes das fórmulas usadas na Parte 1.}
+\label{tab:fontes}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{.12\linewidth}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.23\linewidth}}
+\toprule
+\textbf{Equação} & \textbf{Fórmula} & \textbf{Fonte principal e assunto} & \textbf{Fonte complementar} \\
+\midrule
+\eqref{eq:ganho} & Ganho de tensão e decibéis & \citeonline{sedra-smith}, cap.~1: ganho de amplificadores & \\
+\eqref{eq:sr} & Taxa de variação e banda de potência plena & \citeonline{sedra-smith}, cap.~2: operação de AmpOps com grandes sinais & \citeonline{malvino2}, AmpOps; \citeonline{boylestad}, especificações do AmpOp \\
+\eqref{eq:gbw} & Banda do inversor em malha fechada & \citeonline{sedra-smith}, cap.~2: efeito do ganho finito e da largura de banda & \citeonline{razavi}, AmpOp como caixa-preta; \citeonline{boylestad}, produto ganho-banda \\
+\eqref{eq:idiv}, \eqref{eq:vref} & Lei de Ohm e divisor de tensão & Análise de circuitos & \\
+\eqref{eq:cb}, \eqref{eq:ripple} & Polo e módulo de circuito RC & \citeonline{sedra-smith}, cap.~1: circuitos de constante de tempo única & \citeonline{razavi}, resposta em frequência \\
+\eqref{eq:inversor} & Ganho do inversor e do seguidor & \citeonline{sedra-smith}, cap.~2: configurações inversora e não inversora & \citeonline{razavi}; \citeonline{malvino2}; \citeonline{boylestad} \\
+\eqref{eq:rin} & $R_\mathrm{in} \approx R_2$ & Dedução (análise do circuito na banda média) & \\
+\eqref{eq:vin} & Divisor entre $R_s$ e $R_\mathrm{in}$ & \citeonline{sedra-smith}, cap.~1: modelos de circuito para amplificadores & \\
+\eqref{eq:sk}, \eqref{eq:sk-r} & Sallen-Key passa-altas, $f_0$, $Q$ e Butterworth & \citeonline{malvino2}, filtros ativos: filtros VCVS passa-altas de 2ª ordem & \citeonline{sedra-smith} e \citeonline{razavi}, filtros; \citeonline{boylestad}, filtros ativos \\
+\eqref{eq:cout} & Polo do capacitor de acoplamento & \citeonline{boylestad}, resposta em baixas frequências & \citeonline{sedra-smith}, cap.~1: circuito STC passa-altas \\
+\eqref{eq:cf1} & Inversor com $R_f \parallel C_f$ & \citeonline{sedra-smith}, cap.~2: configuração inversora com impedâncias genéricas & \citeonline{malvino2}, filtro passa-baixas inversor de 1ª ordem \\
+\eqref{eq:inv-finito} & Inversor com ganho $A$ finito & \citeonline{sedra-smith}, cap.~2: efeito do ganho finito em malha aberta & \citeonline{razavi}, AmpOp como caixa-preta \\
+\eqref{eq:av2s} a \eqref{eq:fh} & Corte superior com GBW finito & Dedução: \eqref{eq:inv-finito} com $Z_f$ e $A(s) = \omega_T/s$ & \\
+\eqref{eq:consumo1}, \eqref{eq:consumo} & Valor médio de meia senoide ($I_p/\pi$) & \citeonline{malvino1}: retificador de meia onda & \citeonline{boylestad}, retificação de meia onda \\
+\eqref{eq:pd} & Dissipação do estágio de saída & \citeonline{sedra-smith}: estágio de saída classe B & \citeonline{razavi}, estágios de saída; \citeonline{boylestad}, amplificadores de potência \\
+\eqref{eq:tj} & Temperatura de junção & Folha de dados \cite{ti-lm741} & \citeonline{sedra-smith}, estágios de saída \\
+\eqref{eq:offset} & Erros CC na saída & \citeonline{sedra-smith}, cap.~2: imperfeições CC & \citeonline{boylestad}, parâmetros CC do AmpOp \\
+\autoref{tab:dados741} & $BW \approx 0{,}35/t_r$ & Folha de dados \cite{ti-lm741}, nota da tabela de características & \citeonline{sedra-smith}, resposta ao degrau de circuitos STC \\
+\bottomrule
+\end{tabular}
+\end{table}

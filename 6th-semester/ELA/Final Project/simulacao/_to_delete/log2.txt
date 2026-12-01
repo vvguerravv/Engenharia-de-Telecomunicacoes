@@ -1,0 +1,2 @@
+ERROR: Can not open the input schematic file:  C:\Users\v.guerra\Engenharia-de-Telecomunicacoes\6th-semester\ELA\Final Project\simulacao\amp_ideal.cct.
+
