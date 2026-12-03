@@ -1,0 +1,29 @@
+1) A resolução recursiva é definida por servidor ao receber consulta, segue todas referências para entregar uma resposta, enquanto a iterativa servidor ao receber consulta, entrega a referência do servidor responsável pelo subdomínio.
+
+Em servidores de DNS para um mesmo domínio, a sincronização é feita por transferência de zona. O secundário compara o Serial do SOA a cada Refresh e, se o número aumentou, puxa a zona. Se falhar, tenta de novo a cada Retry e, quando passa o Expiry sem sincronizar, para de responder pela zona. A replicação vai em sentido único, do primário para os secundários, por transferência de zona disparada pelo Refresh ou por uma notificação NOTIFY. No atendimento às consultas todos são iguais, onde tanto o primário quanto os secundários respondem com autoridade, e o resolver escolhe qualquer um dos registros NS.
+
+
+2) A sincronização via NTP não resolve o problema pois eventualmente haverão problemas como latência de rede, etc. Nesse caso, para resolver o problema, utiliza-se o Algoritimo de difusão seletiva com ordem total de Lamport, onde um processo Pi envia uma mensagem mi e anexo seu tempo de lamport Ti atual na mensagem e faz difusão para todos, incluindo ele mesmo, e cada nó, ao receber a mensagem, insere em uma fila de mensagem, ordena pelo par Ti,i e envia um ACK multicast para todos e uma mensagem mi na fila só é entregue a aplicação quando está no topo (Possuir o menor par Ti,i global e recebeu mensagens ou ACKs com timestamps maiores de todos os outros nós do sistema).
+
+A -> B: 2 <= 1 (FALSO); B -> A: 1 <= 2(V), 2<= 1(F) portanto, são concorrentes, um não causou o outro
+
+3)Nesse caso, o processo P3 irá iniciar uma votação, propagando a mensagem para todos os processos, e de todos que ele receber Ok, significa que são maiores que ele, nesse caso irá receber ok do P4,P5 e P6. Após isso, o P6 irá mandar o ok para o P4  para o P5, e não irá receber de ninguém, fazendo com que ele seja o novo coordenador. Ao receber a mensagem COORDENADOR, cada processo define o emissor como o novo líder eleito. As premissas são:
+
+- Cada nó possui um identificado único
+- Todos os processos conhecem os identificadores dos demais
+- Nenhum processo sabe previamente quais processos estão ativos ou inativos
+- Após o início da eleição, todos os processo concordarão sobre quem será o novo coordenador
+
+
+4) A falha é algo físico, como por exemplo algum problema de hardware, que pode gerar um erro, como por exemplo um mal funcionamento do software que pode gerar um defeito, como por exemplo algo não funcionando na tela do usuário.
+
+Falhas de parada: n >= f + 1 = 3; Arbitrárias: n >= 2 * f + 1 = 5; Consenso Bizantino: n> = 3 * f + 1 = 7.
+
+Não pode ser construído em um sistema assíncrono por conta de que não tem como fazer a validação de qual o tipo correto da falha, tendo em vista que não é possível assuimir tempos máximos para processamento ou envio de mensagens.
+
+
+5) Para o primeiro episódio, onde os prontuários foram cifrados, é uma questão de disponibilidade do dados. Para a questão do funcionário que vendeu suas credencias é uma questão de confidencialidade. Para os prontuários, a proteção seriam backups frequentes e offline, e para o funcionário que vendeu é uma questão de o humano ser o elo fraco.
+
+Vulnerabilidade: Uma fraqueza do sistema que pode ser explorada por um atacante para violar a segurança do sistems
+Ameaça: Um evento,ação, pessoa ou enteidade que tem potencial de causar danos a um sistema
+Ataque: É a concretização de uma ameaça explorando uma vulnerabiliadde para cusar danos a um sistema ou organização

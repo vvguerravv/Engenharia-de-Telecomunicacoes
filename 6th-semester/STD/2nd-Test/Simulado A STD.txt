@@ -1,0 +1,23 @@
+1. Um identificador verdadeiro caracteriza-se por ser associado a apenas uma entidade, cada entidade possui um exclusivo e um identificador nunca muda de entidade.
+Nesse caso, acredito que o mais indicado seria utilizar a estratégia hierarquica, com MAC Address. As outras estratégias não são as mais apropriadas por falarmos de identificação de dispositivos(sensores). Para o DB, a versão correta a se utilizar seria a V7 pois utilizam o timestamp para a criação, o que deixar fácil a ordenação, por exemplo.
+
+
+2. Para desenvolver um serviço WEB na abordagem SOAP, é-se necessário descrever a interface do serviço usando, por exemplo, o WSDL; Publicar a interface em um documento XML público; Trocar mensagem XML entre o cliente e o serviço.
+Para desenvolver um serviço WEB na abordagem REST os recursos são acessados na web, identificado por uma URI única; As operações sobre os recursos são feitas usando os verbos HTTP; não guarda estado(stateless).
+
+O REST utiliza o HTTP como parte fundamental da lógica de aplicação, enquanto o SOAP usando apenas para transporte; REST foca na diversidade de recursos, enquanto o SOPA na diversidade de operações.
+
+O REST é menos verboso, mais simples e direto para fazer esse consumo via API, por isso é melhor comparado ao SOAP.
+
+
+3. [(T1 - TO) + (T2 - T3)] / 2 = [(10:24:08 - 10:24:00) + (10:24:10 - 10:24:04)] / 2 =  (8 + 6)/ 2 = 14/2 = 7 -> Portanto, o C novo será 10:24:11. Ele não deve ser corrigido apenas uma vez pois o atraso, devido a divergências físicas no relógio do dispositivo (cristal de quartzo) irá gerar um novo erro a qualquer momento. A melhor estratégia é a utilização do NTP para a sincronização dos relógios de cada dispositivo, usando o modo de sincronização simétrico.
+
+
+4. a) A(1); B(2);F(3);I(1);E(2);J(2);C(3);G(4);K(5);D(4);(5)
+
+b) A(1,0,0);B(2,0,0);I(0,0,1);E(0,1,1);F(2,2,1);J(0,0,2);C(3,0,2);G(2,3,1);K(2,3,3);D(4,0,2);H(4,4,2)
+
+c) Eles não são nem causais, são concorrentes, nenhuma causou o outro (j ||f). Olhando o de Lamport não iriamos chegar no mesmo resultado, pois iriamos chegar na ideia de J < F portatne J causou F, o que não é verdade.
+
+
+5) Nessa caso eu utilizaria o algoritimo descentralizado, por ser tolerante a falhas. O algoritimo distribuído é considerado pior que o centralizado pois no centralizado apenas a falha do coordenador gera algum problema, já no distribuido em qualquer processo gera falha.
