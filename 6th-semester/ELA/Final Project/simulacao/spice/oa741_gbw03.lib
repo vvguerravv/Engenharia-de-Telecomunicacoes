@@ -1,0 +1,20 @@
+* Modelo comportamental do 741 usado nas simulacoes
+* Parametros do memorial: Rin 2 MOhm, A0 = 200 V/mV, GBW = 0,3 MHz (variante da analise),
+* Ro = 75 Ohm, SR = 0,5 V/us, saida limitada a cerca de 2 V de cada trilho,
+* IB = 80 nA em cada entrada, corrente quiescente de 1,7 mA.
+.subckt oa741b inp inn out vcc vee
+Rin inp inn 2Meg
+Ib1 inp vee DC 80n
+Ib2 inn vee DC 80n
+Iq vcc vee DC 1.7m
+Bgm 0 n1 I = max(-0.5m, min(0.5m, 1.885m*V(inp,inn)))
+Rp n1 0 106.1Meg
+Cp n1 0 1n
+Bhi hi 0 V = V(vcc)-2.3
+Blo lo 0 V = V(vee)+2.3
+Dhi n1 hi dlim
+Dlo lo n1 dlim
+Bout o1 0 V = V(n1)
+Rout o1 out 75
+.model dlim D(IS=1e-9 N=1)
+.ends

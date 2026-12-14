@@ -1,0 +1,267 @@
+% ============================================================%
+\section{Relatório experimental}
+% ============================================================%
+
+As medições foram feitas em 8 de dezembro de 2026, com o amplificador montado em protoboard com os valores do memorial.
+
+% ------------------------------------------------------------%
+\subsection{Montagem e instrumentos}
+% ------------------------------------------------------------%
+
+O amplificador foi ligado na fonte de bancada em \SI{18}{\volt}. O gerador de funções ficou no modo High Z, para que a amplitude do painel seja a tensão que chega à entrada do amplificador. O $R_s$ de \SI{50}{\ohm} do esquema é a própria impedância de saída do gerador; nenhum resistor foi acrescentado. O ganho foi calculado com $v_\mathrm{in}$, medida no CH1 na entrada do amplificador, e não com $v_g$; pela \eqref{eq:vin}, as duas diferem em \SI{0,1}{\percent}.
+
+No osciloscópio Tektronix TBS1052B, o CH1 mediu a entrada, $v_\mathrm{in}$, e o CH2 mediu a tensão sobre $R_L$, $v_o$, com ponta 10X e o mesmo terra. As tensões senoidais foram lidas pela medida automática de valor eficaz (RMS), que sofre menos com ruído que a de pico a pico.
+
+% ------------------------------------------------------------%
+\subsection{Polarização}
+% ------------------------------------------------------------%
+
+Sem sinal, as tensões CC foram medidas com o multímetro em relação ao terra (\autoref{tab:exp-polarizacao}).
+
+\begin{table}[H]
+\centering
+\caption{Tensões de polarização medidas sem sinal.}
+\label{tab:exp-polarizacao}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Ponto} & \textbf{Medido} & \textbf{Esperado} \\
+\midrule
+Alimentação (pino 7 de U1 e de U2) & \SI{17,94}{\volt} & \SI{18}{\volt} \\
+$\Vref$ & \SI{8,96}{\volt} & \SI{8,97}{\volt} (metade da alimentação) \\
+Saída de U1 (pino 6) & \SI{8,97}{\volt} & próximo de $\Vref$ \\
+Saída de U2 (pino 6) & \SI{8,98}{\volt} & \SI{8,8}{\volt} a \SI{9,5}{\volt} \\
+Tensão sobre $R_L$ & \SI{0}{\volt} & \SI{0}{\volt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$\Vref$ ficou \SI{10}{\milli\volt} abaixo da metade da alimentação (\SI{0,1}{\percent}), dentro da tolerância de $R_3$ e $R_4$. As saídas de U1 e U2 ficaram \SI{10}{\milli\volt} e \SI{20}{\milli\volt} acima de $\Vref$, dentro da faixa de pior caso da \eqref{eq:offset}. Com as saídas em $\Vref$, a saída tem a mesma folga para cima e para baixo. A tensão zero sobre $R_L$ mostra que $C_\mathrm{out}$ bloqueia a tensão contínua.
+
+% ------------------------------------------------------------%
+\subsection{Banda média}
+% ------------------------------------------------------------%
+
+Com senoide de \SI{800}{\hertz} e \SI{0,6}{\volt} de pico na entrada, como pede o roteiro, foram medidos os valores da \autoref{tab:exp-banda-media}. A saída está invertida e sem ceifamento visível (\autoref{fig:osc}a).
+
+\begin{table}[H]
+\centering
+\caption{Medição na banda média, em \SI{800}{\hertz}, com \SI{0,6}{\volt} de pico na entrada.}
+\label{tab:exp-banda-media}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Grandeza} & \textbf{Entrada (CH1)} & \textbf{Saída em $R_L$ (CH2)} \\
+\midrule
+Valor eficaz & \SI{438}{\milli\volt} & \SI{4,29}{\volt} \\
+Pico a pico & \SI{1,26}{\volt} & \SI{12,4}{\volt} \\
+Pico (a partir do valor eficaz) & \SI{0,62}{\volt} & \SI{6,07}{\volt} \\
+\midrule
+Ganho pelo valor eficaz & \multicolumn{2}{c}{\SI{9,79}{\volt\per\volt} (\SI{19,82}{\decibel})} \\
+Ganho pelo pico a pico & \multicolumn{2}{c}{\SI{9,84}{\volt\per\volt} (\SI{19,86}{\decibel})} \\
+Fase de $v_o$ em relação a $v_\mathrm{in}$ & \multicolumn{2}{c}{invertida (\SI{180}{\degree})} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O ganho pelo valor eficaz fica \SI{2,1}{\percent} abaixo dos \SI{10}{\volt\per\volt}. Na varredura de frequência, com entrada menor (\SI{240}{\milli\volt} RMS), o ganho em \SI{800}{\hertz} foi \SI{9,88}{\volt\per\volt}. A diferença de cerca de \SI{1}{\percent} entre as duas medidas vem da resolução do CH2, que estava em \SI{5}{\volt} por divisão.
+
+% ------------------------------------------------------------%
+\subsection{Resposta em frequência}
+% ------------------------------------------------------------%
+
+A frequência foi variada de \SI{20}{\hertz} a \SI{20}{\kilo\hertz}, faixa definida pelo professor, com cerca de \SI{240}{\milli\volt} RMS na entrada (\SI{0,34}{\volt} de pico). Assim a saída fica perto de \SI{3,4}{\volt} de pico na banda média, longe do ceifamento. As leituras estão na \autoref{tab:exp-bode}, e a \autoref{fig:exp-bode} compara o módulo medido com o calculado.
+
+\begin{table}[htbp]
+\centering
+\caption{Resposta em frequência medida.}
+\label{tab:exp-bode}
+\footnotesize
+\begin{tabular}{rcccc}
+\toprule
+\textbf{Frequência} & \textbf{$v_\mathrm{in}$ RMS (\si{\milli\volt})} & \textbf{$v_o$ RMS (\si{\volt})} & \textbf{Ganho (\si{\volt\per\volt})} & \textbf{Ganho (\si{\decibel})} \\
+\midrule
+\SI{20}{\hertz} & 241 & 0,121 & 0,50 & $-$5,99 \\
+\SI{30}{\hertz} & 239 & 0,277 & 1,16 & 1,28 \\
+\SI{40}{\hertz} & 240 & 0,490 & 2,04 & 6,20 \\
+\SI{50}{\hertz} & 242 & 0,750 & 3,10 & 9,82 \\
+\SI{60}{\hertz} & 240 & 1,03 & 4,29 & 12,65 \\
+\SI{70}{\hertz} & 240 & 1,32 & 5,50 & 14,81 \\
+\SI{80}{\hertz} & 240 & 1,57 & 6,54 & 16,31 \\
+\SI{90}{\hertz} & 241 & 1,78 & 7,39 & 17,37 \\
+\SI{100}{\hertz} & 241 & 1,94 & 8,05 & 18,12 \\
+\SI{200}{\hertz} & 240 & 2,37 & 9,88 & 19,89 \\
+\SI{300}{\hertz} & 239 & 2,39 & 10,00 & 20,00 \\
+\SI{400}{\hertz} & 240 & 2,39 & 9,96 & 19,96 \\
+\SI{500}{\hertz} & 241 & 2,38 & 9,88 & 19,89 \\
+\SI{600}{\hertz} & 241 & 2,38 & 9,88 & 19,89 \\
+\SI{700}{\hertz} & 239 & 2,38 & 9,96 & 19,96 \\
+\SI{800}{\hertz} & 240 & 2,37 & 9,88 & 19,89 \\
+\SI{900}{\hertz} & 240 & 2,36 & 9,83 & 19,85 \\
+\SI{1}{\kilo\hertz} & 240 & 2,35 & 9,79 & 19,82 \\
+\SI{2}{\kilo\hertz} & 241 & 2,25 & 9,34 & 19,40 \\
+\SI{3}{\kilo\hertz} & 241 & 2,16 & 8,96 & 19,05 \\
+\SI{4}{\kilo\hertz} & 243 & 2,06 & 8,48 & 18,57 \\
+\SI{5}{\kilo\hertz} & 242 & 1,94 & 8,02 & 18,08 \\
+\SI{6}{\kilo\hertz} & 243 & 1,82 & 7,49 & 17,49 \\
+\SI{7}{\kilo\hertz} & 244 & 1,71 & 7,01 & 16,91 \\
+\SI{8}{\kilo\hertz} & 244 & 1,59 & 6,52 & 16,28 \\
+\SI{9}{\kilo\hertz} & 243 & 1,48 & 6,09 & 15,69 \\
+\SI{10}{\kilo\hertz} & 243 & 1,38 & 5,68 & 15,09 \\
+\SI{20}{\kilo\hertz} & 244 & 0,737 & 3,02 & 9,60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Entre \SI{400}{\hertz} e \SI{1}{\kilo\hertz} o CH2 estava em \SI{5}{\volt} por divisão. Nessa faixa a leitura de pico a pico travou em \SI{7,00}{\volt}, mas o valor eficaz bate com os pontos vizinhos, lidos em \SI{2}{\volt} por divisão. As frequências de \SI{400}{\hertz}, \SI{500}{\hertz} e \SI{600}{\hertz} foram conferidas contando os ciclos na tela, porque o frequencímetro ainda mostrava o valor anterior na hora da foto.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=.92\linewidth, height=7cm,
+  xmin=10, xmax=1e5, ymin=-10, ymax=25,
+  xlabel={Frequência (\si{\hertz})}, ylabel={Módulo (\si{\decibel})},
+  grid=both, minor grid style={gray!15}, major grid style={gray!40},
+  legend style={font=\footnotesize, at={(0.5,0.04)}, anchor=south},
+]
+  \addplot[thick, blue] table[x=f, y=mag] {dados/bode_vo.dat};
+  \addlegendentry{Calculado (memorial)}
+  \addplot[only marks, mark=*, mark size=1.6pt, red] table[x=f, y=gdb] {dados/bode_medido.dat};
+  \addlegendentry{Medido}
+  \addplot[densely dotted, black] coordinates {(10,16.90) (1e5,16.90)};
+  \addlegendentry{\SI{-3}{\decibel} do medido}
+  \addplot[densely dotted, gray] coordinates {(85.2,-10) (85.2,25)};
+  \addplot[densely dotted, gray] coordinates {(7024,-10) (7024,25)};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Módulo da resposta em frequência: calculado e medido. As linhas verticais marcam os cortes medidos.}
+\label{fig:exp-bode}
+\end{figure}
+
+O ganho de referência é a média dos pontos de \SI{200}{\hertz} a \SI{1}{\kilo\hertz}, \SI{9,89}{\volt\per\volt} (\SI{19,91}{\decibel}), e o nível de \SI{-3}{\decibel} é esse valor dividido por $\sqrt{2}$, \SI{7,00}{\volt\per\volt}. Cada corte foi obtido interpolando, em escala logarítmica, os dois pontos em volta desse nível: \SI{80}{\hertz} e \SI{90}{\hertz} embaixo, \SI{7}{\kilo\hertz} e \SI{8}{\kilo\hertz} em cima. A \autoref{tab:exp-criterios} compara o resultado com a especificação.
+
+\begin{table}[H]
+\centering
+\caption{Resultado medido diante dos critérios de aceitação.}
+\label{tab:exp-criterios}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.2\linewidth}>{\centering\arraybackslash}p{.17\linewidth}>{\centering\arraybackslash}p{.12\linewidth}>{\centering\arraybackslash}p{.22\linewidth}>{\centering\arraybackslash}p{.13\linewidth}}
+\toprule
+\textbf{Critério} & \textbf{Especificado} & \textbf{Calculado} & \textbf{Medido} & \textbf{Situação} \\
+\midrule
+Ganho na banda média & \SI{10}{\volt\per\volt} $\pm$\SI{10}{\percent} & \SI{9,94}{\volt\per\volt} & \SI{9,79}{\volt\per\volt} (\SI{-2,1}{\percent}) & dentro \\
+Corte inferior $f_L$ & \SI{80}{\hertz} $\pm$\SI{10}{\percent} & \SI{85,7}{\hertz} & \SI{85,2}{\hertz} (\SI{+6,5}{\percent}) & dentro \\
+Corte superior $f_H$ & \SI{8}{\kilo\hertz} $\pm$\SI{10}{\percent} & \SI{8,15}{\kilo\hertz} & \SI{7,02}{\kilo\hertz} (\SI{-12,2}{\percent}) & fora \\
+Forma de onda em $R_L$ & sem ceifamento com \SI{6}{\volt} de pico &  & \SI{6,07}{\volt} de pico sem ceifamento & dentro (verificado em \SI{800}{\hertz}) \\
+Inversão de fase & \SI{180}{\degree} & \SI{180}{\degree} & observada & dentro \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O ganho e o corte inferior atendem à especificação. O corte superior ficou \SI{12,2}{\percent} abaixo de \SI{8}{\kilo\hertz}, fora da faixa de \SI{7,2}{\kilo\hertz} a \SI{8,8}{\kilo\hertz}. A queda começa antes do previsto: em \SI{2}{\kilo\hertz} o ganho medido já caiu \SI{0,5}{\decibel}, contra \SI{0,2}{\decibel} no cálculo. O capacitor montado é o de \SI{180}{\pico\farad} do memorial; as causas possíveis estão na \autoref{sec:analise-fh}.
+
+Em \SI{20}{\kilo\hertz} a saída tem pequenos degraus nas rampas da senoide (\autoref{fig:osc}d), que aparecem mais fracos entre \SI{8}{\kilo\hertz} e \SI{10}{\kilo\hertz}. Eles são discutidos na \autoref{sec:analise-distorcao}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_800Hz_06V.jpg}
+  \caption{\SI{800}{\hertz} com \SI{0,6}{\volt} de pico na entrada.}
+\end{subfigure}\hfill
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_90Hz.jpg}
+  \caption{\SI{90}{\hertz}: perto do corte inferior.}
+\end{subfigure}\\[2mm]
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_7kHz.jpg}
+  \caption{\SI{7}{\kilo\hertz}: corte superior.}
+\end{subfigure}\hfill
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_20kHz.jpg}
+  \caption{\SI{20}{\kilo\hertz}: degraus nas rampas.}
+\end{subfigure}
+\caption{Formas de onda medidas. CH1 (amarelo): entrada do amplificador. CH2 (azul): tensão sobre $R_L$.}
+\label{fig:osc}
+\end{figure}
+
+% ------------------------------------------------------------%
+\subsection{Margem de excursão}
+% ------------------------------------------------------------%
+
+A maior saída do ensaio foi a da banda média com \SI{0,6}{\volt} de pico na entrada: \SI{4,29}{\volt} RMS, ou cerca de \SI{6,1}{\volt} de pico, sem ceifamento visível (\autoref{fig:osc}a). Com a saída de U2 em \SI{8,98}{\volt} CC, ela foi de cerca de \SI{2,9}{\volt} a \SI{15,1}{\volt} sem ceifar. A folga de \SI{3}{\volt} prevista no memorial foi suficiente para os \SI{6}{\volt} de pico.
+
+Com entrada menor (\SI{0,36}{\volt} de pico), a saída foi de \SI{-3,44}{\volt} a \SI{+3,44}{\volt}, simétrica em torno de zero. O nível exato em que a saída começa a ceifar não foi medido.
+
+% ------------------------------------------------------------%
+\subsection{Onda quadrada}
+\label{sec:exp-quadrada}
+% ------------------------------------------------------------%
+
+Foi aplicada uma onda quadrada de cerca de \SI{0,75}{\volt} pico a pico em \SI{200}{\hertz}, para ver o efeito do corte inferior, e em \SI{2}{\kilo\hertz}, para medir o tempo de subida (\autoref{fig:quadrada}). O máximo e o mínimo da saída são medidas automáticas do osciloscópio. O nível no fim de cada semiciclo, a inclinação do topo e o tempo de subida (de \SI{10}{\percent} a \SI{90}{\percent}) foram lidos nas fotos, usando o máximo, o mínimo e o período como escala, e por isso são menos precisos. A coluna Modelo é a resposta da mesma função de transferência da \autoref{fig:exp-bode}. Pela relação $t_r \approx 0{,}35/f_H$ com o corte do memorial, o tempo de subida seria \SI{43}{\micro\second}.
+
+\begin{table}[H]
+\centering
+\caption{Resposta à onda quadrada. Os valores marcados com $^*$ foram lidos na foto da tela.}
+\label{tab:exp-quadrada}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{\SI{200}{\hertz}}} & \multicolumn{2}{c}{\textbf{\SI{2}{\kilo\hertz}}} \\
+\textbf{Grandeza} & \textbf{Medido} & \textbf{Modelo} & \textbf{Medido} & \textbf{Modelo} \\
+\midrule
+Entrada, pico a pico & \SI{740}{\milli\volt} &  & \SI{752}{\milli\volt} &  \\
+Saída logo após a borda & \SI{+6,40}{\volt} e \SI{-6,20}{\volt} & $\pm$\SI{6,93}{\volt} & \SI{+3,44}{\volt} e \SI{-3,38}{\volt} & $\pm$\SI{3,84}{\volt} \\
+Saída no fim do semiciclo & $\pm$\SI{0,3}{\volt}$^*$ & $\pm$\SI{0,11}{\volt} & $\pm$\SI{3,1}{\volt}$^*$ & $\pm$\SI{3,44}{\volt} \\
+Inclinação do topo & \SI{95}{\percent}$^*$ & \SI{98}{\percent} & \SI{7}{\percent}$^*$ & \SI{10}{\percent} \\
+Tempo de subida &  &  & \SI{51}{\micro\second}$^*$ & \SI{39}{\micro\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em \SI{200}{\hertz} o semiciclo dura \SI{2,5}{\milli\second}, bem mais que a constante de tempo do passa-altas, e a saída quase volta a zero antes da borda seguinte. A inclinação do topo é de \SI{95}{\percent}, perto dos \SI{98}{\percent} do modelo. Cada borda da entrada dá um salto de cerca de \SI{6,5}{\volt} na saída$^*$, que depois decai.
+
+Em \SI{2}{\kilo\hertz} a inclinação cai para \SI{7}{\percent}, e as bordas ficam arredondadas pelo corte superior. O tempo de subida, \SI{51}{\micro\second}, é a média de oito bordas, que variaram \SI{14}{\micro\second} entre si. Ele bate com $0{,}35/f_H = \SI{50}{\micro\second}$ para o corte medido de \SI{7,02}{\kilo\hertz} e é maior que os \SI{39}{\micro\second} do modelo, pelo mesmo motivo do corte superior baixo. Se a subida fosse limitada pela taxa de variação do 741, os \SI{80}{\percent} centrais da borda de \SI{6,5}{\volt} levariam uns \SI{10}{\micro\second}. O tempo medido é cinco vezes maior, então quem limita a subida é a banda, e não a taxa de variação.
+
+Os picos logo após as bordas ficam de \SI{8}{\percent} a \SI{12}{\percent} abaixo do modelo. Com a borda mais lenta, o passa-altas já descarrega um pouco antes de a saída chegar ao pico.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_quadrada_200Hz.jpg}
+  \caption{\SI{200}{\hertz}.}
+\end{subfigure}\hfill
+\begin{subfigure}{.49\linewidth}
+  \centering\includegraphics[width=\linewidth]{figuras/exp/osc_quadrada_2kHz.jpg}
+  \caption{\SI{2}{\kilo\hertz}.}
+\end{subfigure}
+\caption{Resposta à onda quadrada. CH1 (amarelo): entrada. CH2 (azul): tensão sobre $R_L$.}
+\label{fig:quadrada}
+\end{figure}
+
+% ------------------------------------------------------------%
+\subsection{Tabela final}
+% ------------------------------------------------------------%
+
+Na \autoref{tab:exp-final}, o erro é o do valor medido em relação ao especificado.
+
+\begin{table}[H]
+\centering
+\caption{Especificado, calculado, simulado e medido.}
+\label{tab:exp-final}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.2\linewidth}>{\centering\arraybackslash}p{.14\linewidth}>{\centering\arraybackslash}p{.12\linewidth}>{\centering\arraybackslash}p{.12\linewidth}>{\centering\arraybackslash}p{.14\linewidth}>{\centering\arraybackslash}p{.1\linewidth}}
+\toprule
+\textbf{Grandeza} & \textbf{Especificado} & \textbf{Calculado} & \textbf{Simulado} & \textbf{Medido} & \textbf{Erro} \\
+\midrule
+Ganho na banda média & \SI{10}{\volt\per\volt} $\pm$\SI{10}{\percent} & \SI{9,94}{\volt\per\volt} & \SI{9,94}{\volt\per\volt} & \SI{9,79}{\volt\per\volt} & \SI{-2,1}{\percent} \\
+Corte inferior & \SI{80}{\hertz} $\pm$\SI{10}{\percent} & \SI{85,7}{\hertz} & \SI{85,7}{\hertz} & \SI{85,2}{\hertz} & \SI{+6,5}{\percent} \\
+Corte superior & \SI{8}{\kilo\hertz} $\pm$\SI{10}{\percent} & \SI{8,15}{\kilo\hertz} & \SI{8,14}{\kilo\hertz} & \SI{7,02}{\kilo\hertz} & \SI{-12,2}{\percent} \\
+Saída sem ceifamento & \SI{6}{\volt} de pico & ceifa perto de \SI{7}{\volt} & ceifa em \SI{6,5}{\volt} & \SI{6,07}{\volt} sem ceifar & atende \\
+$\Vref$ & metade da alimentação & \SI{9,00}{\volt} & \SI{9,00}{\volt} & \SI{8,96}{\volt} & \SI{-0,1}{\percent} \\
+Saída CC de U2 & perto de \SI{9}{\volt} & \SI{8,8}{\volt} a \SI{9,5}{\volt} & \SI{9,04}{\volt} & \SI{8,98}{\volt} & atende \\
+Tempo de subida em \SI{2}{\kilo\hertz} & & \SI{43}{\micro\second} & \SI{39}{\micro\second} & \SI{51}{\micro\second}$^*$ & \\
+Inclinação do topo em \SI{200}{\hertz} & & & \SI{98}{\percent} & \SI{95}{\percent}$^*$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O erro de $\Vref$ é em relação à metade da alimentação medida (\SI{8,97}{\volt}). O tempo de subida calculado vem de $t_r \approx 0{,}35/f_H$ com o corte do memorial. Os valores com $^*$ foram lidos nas fotos (\autoref{sec:exp-quadrada}).

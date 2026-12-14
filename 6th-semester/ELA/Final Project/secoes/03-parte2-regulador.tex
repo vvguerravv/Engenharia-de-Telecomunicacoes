@@ -3,7 +3,7 @@
 \label{sec:parte2}
 % ------------------------------------------------------------%
 
-O regulador fornece os \SI{18}{\volt} do amplificador a partir da tensão não regulada $V_\mathrm{nr}$. O 741 (U3) compara a tensão do zener com uma amostra da saída e controla a condução do transistor de passagem Q1, ligado como seguidor de emissor. O amplificador de erro é um LM741. Para Q1 e para o zener foram adotados parâmetros típicos de componentes comuns, apresentados nos passos 3 e 5, que servem também de requisito para a escolha das peças da montagem. Para o limite de alimentação do 741 foi usado o valor do LM741C (\SI{36}{\volt}), o mais restritivo da folha de dados \cite{ti-lm741}. As fórmulas do regulador série vêm de \citeonline{boylestad} e \citeonline{malvino1,malvino2}. O circuito completo com os valores calculados aparece no fim da seção, na \autoref{fig:esquema-reg}.
+O regulador fornece os \SI{18}{\volt} do amplificador a partir da tensão não regulada $V_\mathrm{nr}$. O 741 (U3) compara a tensão do zener com uma amostra da saída e controla a condução do transistor de passagem Q1, ligado como seguidor de emissor. O amplificador de erro é um LM741. Para Q1 e para o zener foram adotados parâmetros típicos de componentes comuns, apresentados na \autoref{tab:zener} e na \autoref{tab:q1}, que servem também de requisito para a escolha das peças da montagem. Para o limite de alimentação do 741 foi usado o valor do LM741C (\SI{36}{\volt}), o mais restritivo da folha de dados \cite{ti-lm741}. As fórmulas do regulador série vêm de \citeonline{boylestad} e \citeonline{malvino1,malvino2}. O circuito completo com os valores calculados aparece no fim da seção, na \autoref{fig:esquema-reg}.
 
 % ------------------------------------------------------------%
 \subsection{Requisitos}
@@ -12,7 +12,7 @@ O regulador fornece os \SI{18}{\volt} do amplificador a partir da tensão não r
 \begin{itemize}
   \item Tensão de saída: $V_o = \SI{18}{\volt}$.
   \item Corrente de carga máxima: o consumo de pico do amplificador é \SI{10,9}{\milli\ampere} (\autoref{sec:parte1}); com margem, o regulador é dimensionado para $I_{L,\max} = \SI{20}{\milli\ampere}$.
-  \item O divisor de amostragem também passa por Q1. Com a corrente de cerca de \SI{1,08}{\milli\ampere} definida no passo~4, a corrente máxima de emissor é
+  \item O divisor de amostragem também passa por Q1. Com a corrente de cerca de \SI{1,08}{\milli\ampere} definida no divisor de amostragem, a corrente máxima de emissor é
   \begin{equation}
     I_{E,\max} = I_{L,\max} + I_\mathrm{div} = \SI{20}{\milli\ampere} + \SI{1,08}{\milli\ampere} = \SI{21,08}{\milli\ampere}.
     \label{eq:iemax}
@@ -24,18 +24,18 @@ O regulador fornece os \SI{18}{\volt} do amplificador a partir da tensão não r
 \subsection{Tensão não regulada \texorpdfstring{$V_\mathrm{nr}$}{Vnr}}
 % ------------------------------------------------------------%
 
-\paragraph{Fonte.} $V_\mathrm{nr}$ vem da fonte de bancada com limite de corrente, a mesma prevista no roteiro experimental. $C_3$ foi dimensionado mesmo assim para o caso de transformador com ponte retificadora, para que o circuito funcione nas duas situações e para servir de base ao passo de ondulação da simulação.
+\paragraph{Fonte.} $V_\mathrm{nr}$ vem da fonte de bancada com limite de corrente, a mesma prevista no roteiro experimental. $C_3$ foi dimensionado mesmo assim para o caso de transformador com ponte retificadora, para que o circuito funcione nas duas situações e para servir de base à simulação da ondulação.
 
 \paragraph{$V_\mathrm{nr}$ mínimo.} A saída de U3 precisa ficar acima de $V_o$ o suficiente para polarizar a junção base-emissor de Q1 e vencer a queda em $R_B$, e o 741 não chega até o trilho positivo, que aqui é o próprio $V_\mathrm{nr}$:
 \begin{equation}
   V_\mathrm{nr,min} = V_o + V_{BE} + V_{R_B} + V_{\mathrm{sat},741} = 18 + \num{0,7} + \num{1,3} + \num{3,0} = \SI{23}{\volt}.
   \label{eq:vnrmin}
 \end{equation}
-A folga de \SI{3}{\volt} do 741 é o pior caso da folha de dados com carga leve ($R_L \geq \SI{10}{\kilo\ohm}$: $\pm\SI{12}{\volt}$ mínimo com $\pm\SI{15}{\volt}$) \cite{ti-lm741}, já que U3 só fornece a corrente de base de Q1. O orçamento de \SI{1,3}{\volt} para $R_B$ é confirmado no passo~6.
+A folga de \SI{3}{\volt} do 741 é o pior caso da folha de dados com carga leve ($R_L \geq \SI{10}{\kilo\ohm}$: $\pm\SI{12}{\volt}$ mínimo com $\pm\SI{15}{\volt}$) \cite{ti-lm741}, já que U3 só fornece a corrente de base de Q1. O orçamento de \SI{1,3}{\volt} para $R_B$ é confirmado no cálculo de $R_B$.
 
 \paragraph{$V_\mathrm{nr}$ máximo e nominal.} U3 é alimentado por $V_\mathrm{nr}$, então $V_\mathrm{nr}$ não pode passar do limite de \SI{36}{\volt} do 741. Foi adotado $V_\mathrm{nr,max} = \SI{30}{\volt}$, com margem de \SI{6}{\volt} (\SI{17}{\percent}) até o limite, e $V_\mathrm{nr,nom} = \SI{25}{\volt}$. Essa margem é a característica a investigar do Grupo C: com \SI{18}{\volt} de saída, a faixa útil de $V_\mathrm{nr}$ fica entre \SI{23}{\volt} e \SI{36}{\volt}, mais estreita que nos grupos de \SI{14}{\volt} e \SI{16}{\volt}. Se o CI usado for o LM741 (sem o sufixo C), o limite sobe para $\pm\SI{22}{\volt}$ (\SI{44}{\volt}) e a margem aumenta.
 
-\paragraph{Capacitor $C_3$.} Para retificação em onda completa, a ondulação pico a pico em um filtro com capacitor de entrada é $V_R = I/(f C)$, com $f = \SI{120}{\hertz}$ \cite{malvino1}. A corrente de entrada do regulador em $V_\mathrm{nr,min}$ é a soma da corrente de Q1, da corrente do zener (passo~3) e da quiescente de U3:
+\paragraph{Capacitor $C_3$.} Para retificação em onda completa, a ondulação pico a pico em um filtro com capacitor de entrada é $V_R = I/(f C)$, com $f = \SI{120}{\hertz}$ \cite{malvino1}. A corrente de entrada do regulador em $V_\mathrm{nr,min}$ é a soma da corrente de Q1, da corrente do zener e da quiescente de U3:
 \begin{equation}
   I_\mathrm{entrada} = \SI{21,08}{\milli\ampere} + \SI{10,0}{\milli\ampere} + \SI{2,8}{\milli\ampere} = \SI{33,9}{\milli\ampere}.
 \end{equation}
@@ -165,10 +165,10 @@ Esse valor é \SI{3}{\percent} da corrente de saída de \SI{25}{\milli\ampere} d
 
 \paragraph{Resistor $R_B$.} Dois critérios limitam $R_B$:
 \begin{itemize}
-  \item a queda em $R_B$ com $I_{B,\max}$ deve caber no orçamento de \SI{1,3}{\volt} do passo~2: $R_B \leq \SI{1,3}{\volt}/\SI{0,81}{\milli\ampere} = \SI{1,61}{\kilo\ohm}$;
+  \item a queda em $R_B$ com $I_{B,\max}$ deve caber no orçamento de \SI{1,3}{\volt} reservado no cálculo de $V_\mathrm{nr}$ mínimo: $R_B \leq \SI{1,3}{\volt}/\SI{0,81}{\milli\ampere} = \SI{1,61}{\kilo\ohm}$;
   \item em um curto na saída, a base de Q1 fica presa em cerca de \SI{0,7}{\volt}, e a corrente que U3 entrega deve ficar abaixo dos \SI{25}{\milli\ampere} do 741: $R_B \geq (30 - 1 - \num{0,7})\,\si{\volt}/\SI{25}{\milli\ampere} = \SI{1,13}{\kilo\ohm}$.
 \end{itemize}
-Foi escolhido $R_B = \SI{1,5}{\kilo\ohm}$ (E12). Recalculando: queda de $\SI{0,81}{\milli\ampere} \times \SI{1,5}{\kilo\ohm} = \SI{1,21}{\volt}$ e corrente de falha de \SI{18,9}{\milli\ampere}. A saída de U3 precisa chegar a $18 + \num{0,7} + \num{1,21} = \SI{19,9}{\volt}$, o que exige $V_\mathrm{nr} \geq \SI{22,9}{\volt}$, coerente com os \SI{23}{\volt} do passo~2. U3 dissipa no máximo $\SI{30}{\volt} \times \SI{2,8}{\milli\ampere} + (30 - \num{19,9})\,\si{\volt} \times \SI{0,81}{\milli\ampere} \approx \SI{92}{\milli\watt}$.
+Foi escolhido $R_B = \SI{1,5}{\kilo\ohm}$ (E12). Recalculando: queda de $\SI{0,81}{\milli\ampere} \times \SI{1,5}{\kilo\ohm} = \SI{1,21}{\volt}$ e corrente de falha de \SI{18,9}{\milli\ampere}. A saída de U3 precisa chegar a $18 + \num{0,7} + \num{1,21} = \SI{19,9}{\volt}$, o que exige $V_\mathrm{nr} \geq \SI{22,9}{\volt}$, coerente com os \SI{23}{\volt} adotados para $V_\mathrm{nr}$ mínimo. U3 dissipa no máximo $\SI{30}{\volt} \times \SI{2,8}{\milli\ampere} + (30 - \num{19,9})\,\si{\volt} \times \SI{0,81}{\milli\ampere} \approx \SI{92}{\milli\watt}$.
 
 % ------------------------------------------------------------%
 \subsection{Capacitores de entrada e de saída}

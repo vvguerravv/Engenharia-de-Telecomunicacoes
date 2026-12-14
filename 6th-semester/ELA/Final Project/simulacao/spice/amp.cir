@@ -1,0 +1,32 @@
+* Amplificador Grupo C (valores montados)
+.include oa741.lib
+Vcc vcc 0 DC 18
+Vg g 0 DC 0 AC 1 SIN(0 0.6 800)
+Rs g in 50
+C1 in a 56n
+R1 a o1 22k
+C2 a b 56n
+R2 b vref 47k
+XU1 b o1 o1 vcc 0 oa741
+R5 o1 n2 10k
+Rf n2 o2 100k
+Cf n2 o2 180p
+XU2 vref n2 o2 vcc 0 oa741
+Cout o2 vo 22u
+RL vo 0 1200
+R3 vcc vref 47k
+R4 vref 0 47k
+CB vref 0 10u
+.control
+op
+print v(vref) v(o1) v(o2) v(vo) v(a) v(b) v(in) v(n2)
+print i(vcc)
+ac dec 40 1 1Meg
+let gdb = db(v(vo))
+let fase = 180/pi*cph(v(vo))
+let g1db = db(v(o1))
+meas ac g800 find gdb at=800
+print g800
+wrdata ac_vo.txt gdb fase g1db
+.endc
+.end

@@ -23,7 +23,7 @@ RO = 75.0  # resistência de saída do 741 (ohms)
 P = dict(
     Rs=50.0, RL=1200.0,
     R3=47e3, R4=47e3, CB=10e-6,
-    R1=24e3, R2=51e3, C1=56e-9, C2=56e-9,
+    R1=22e3, R2=47e3, C1=56e-9, C2=56e-9,
     R5=10e3, Rf=100e3, Cf=180e-12,
     Cout=22e-6,
     A0=2e5, GBW=1e6,

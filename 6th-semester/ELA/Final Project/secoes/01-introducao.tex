@@ -2,16 +2,16 @@
 \section{Introdução}
 % ------------------------------------------------------------%
 
-Este documento reúne o memorial de cálculo, a simulação e os ensaios do projeto de de Eletrônica I. O circuito é um amplificador com dois AmpOps 741 em alimentação assimétrica (fonte simples de \SI{18}{\volt} e GND), formado por dois estágios:
+Este relatório apresenta o cálculo, a simulação e os ensaios do projeto final de Eletrônica I: um amplificador com dois AmpOps 741 alimentados por uma fonte simples de \SI{18}{\volt}. O circuito tem dois estágios:
 
 \begin{itemize}
-  \item \textbf{Estágio 1 (U1):} filtro ativo Sallen-Key passa-altas de 2ª ordem, com resposta Butterworth e ganho unitário.
-  \item \textbf{Estágio 2 (U2):} amplificador inversor com $C_f$ em paralelo com $R_f$. Define o ganho total e o corte superior.
+  \item \textbf{Estágio 1 (U1):} filtro Sallen-Key passa-altas de 2ª ordem, Butterworth, com ganho unitário.
+  \item \textbf{Estágio 2 (U2):} amplificador inversor com $C_f$ em paralelo com $R_f$, que define o ganho e o corte superior.
 \end{itemize}
 
-Os dois estágios compartilham a tensão de referência $\Vref$, fixada em metade da alimentação pelo divisor $R_3$ e $R_4$ e desacoplada por $C_B$. Como a saída de U1 já fica em $\Vref$, o acoplamento entre os estágios é direto. O capacitor $C_\mathrm{out}$ bloqueia a componente contínua na carga $R_L$ e forma mais um polo passa-altas. A alimentação de \SI{18}{\volt} vem de um regulador série básico próprio, composto por transistor NPN de passagem, AmpOp 741 como amplificador de erro e diodo zener.
+Os dois estágios usam a mesma referência $\Vref$, metade da alimentação, obtida pelo divisor $R_3$ e $R_4$ e filtrada por $C_B$. Como a saída de U1 já fica em $\Vref$, U1 é ligado direto a U2, sem capacitor. O capacitor $C_\mathrm{out}$ tira a tensão contínua da carga $R_L$ e cria mais um corte passa-altas.
 
-O ponto de atenção do projeto é que os cortes dos dois estágios e do capacitor de saída se combinam, então a banda final é sempre verificada no conjunto.
+Os cortes dos dois estágios e de $C_\mathrm{out}$ se somam, por isso a banda final foi sempre calculada com o circuito inteiro.
 
 \subsection{Especificações}
 
@@ -24,14 +24,12 @@ O ponto de atenção do projeto é que os cortes dos dois estágios e do capacit
 \textbf{Especificação} & \textbf{Valor} \\
 \midrule
 Topologia do amplificador & Sallen-Key passa-altas de 2ª ordem e inversor com filtro passa-baixas (2 AmpOps 741) \\
-Alimentação do amplificador & \SI{18}{\volt}, fonte simples (saída do regulador) \\
-Topologia do regulador & Série básico: NPN de passagem único, 741 como amplificador de erro, zener polarizado pela entrada não regulada \\
+Alimentação do amplificador & \SI{18}{\volt}, fonte simples \\
 Tensão de entrada $v_g$ (pico) & \SI{600}{\milli\volt} \\
 Tensão de saída $v_o$ em $R_L$ (pico) & \SI{6}{\volt} \\
 Resistência de carga $R_L$ & \SI{1200}{\ohm} \\
 Banda passante (\SI{-3}{\decibel}) & \SI{80}{\hertz} a \SI{8}{\kilo\hertz} \\
 Resistência interna do gerador $R_s$ & \SI{50}{\ohm} \\
-Tensão não regulada de entrada do regulador & Definida pelo grupo no memorial \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -39,10 +37,9 @@ Tensão não regulada de entrada do regulador & Definida pelo grupo no memorial 
 Convenções adotadas:
 
 \begin{itemize}
-  \item tensões de sinal são valores de pico; o ganho especificado é a relação $v_o/v_g$, medida com o gerador (incluindo $R_s$) conectado à entrada e $R_L$ conectada à saída;
-  \item os limites da banda são as frequências de \SI{-3}{\decibel} em relação ao ganho na frequência central, com tolerância de \SI{\pm 10}{\percent} no ganho e nas frequências de corte;
-  \item a saída não deve apresentar ceifamento visível em nenhuma frequência da banda, e as tensões quiescentes de saída dos 741 devem ficar em torno de metade da alimentação;
-  \item o regulador alimenta exclusivamente o amplificador do grupo.
+  \item tensões de sinal estão em valor de pico, e o ganho é $v_o/v_g$, com o gerador (e seu $R_s$) na entrada e $R_L$ na saída;
+  \item os limites da banda são as frequências em que o ganho cai \SI{3}{\decibel} em relação ao centro da banda;
+  \item sem sinal, as saídas dos dois 741 devem ficar perto de metade da alimentação.
 \end{itemize}
 
 \subsection{Critérios de aceitação}
@@ -58,10 +55,16 @@ Convenções adotadas:
 Ganho na banda média & Dentro de \SI{\pm 10}{\percent} do especificado \\
 Frequências de \SI{-3}{\decibel} & Dentro de \SI{\pm 10}{\percent} das especificadas \\
 Forma de onda em $R_L$ & Sem ceifamento visível com \SI{6}{\volt} de pico em toda a banda \\
-Tensão do regulador & \SI{18}{\volt}, estável de vazio a plena carga e sem oscilação \\
+Tensão do regulador & \SI{+18}{\volt}, estável de vazio a plena carga e sem oscilação \\
 Componentes & Todos dentro das especificações de tensão, corrente e potência \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Em cada etapa do memorial são registrados o critério adotado, o valor calculado, o valor comercial escolhido (séries E12 ou E24) e o resultado recalculado com o componente comercial. Os cálculos numéricos (resposta em frequência completa e análise de tolerâncias) estão no script \texttt{calculos/parte1\_amplificador.py}, que resolve o circuito por análise nodal.
+No memorial, cada componente aparece com o critério usado, o valor calculado, o valor comercial (série E12) e o resultado com o valor comercial. A resposta em frequência completa e a análise de tolerâncias foram calculadas resolvendo o circuito inteiro por análise nodal.
+
+\subsection{Escopo da validação}
+
+O amplificador foi calculado, simulado e montado em protoboard. O regulador série, por orientação do professor, não tem memorial e não foi montado. Dele, há apenas uma simulação, com o circuito e os valores do professor: uma varredura da tensão de entrada (\autoref{sec:sim-regulador}). Por isso ficaram fora deste relatório as demais simulações do regulador (regulação de carga, ondulação e transitórios), a simulação do conjunto regulador e amplificador e os ensaios do regulador, e o critério da tensão do regulador não foi verificado.
+
+Nos ensaios, o amplificador foi ligado direto na fonte de bancada em \SI{18}{\volt}. A varredura de frequência, de \SI{20}{\hertz} a \SI{20}{\kilo\hertz}, foi definida pelo professor. Não foram feitos no ensaio do amplificador: o registro do valor medido de cada resistor, a medição da corrente consumida, a resposta na saída de U1, a amplitude de início do ceifamento, a resistência de entrada e o ruído na saída.

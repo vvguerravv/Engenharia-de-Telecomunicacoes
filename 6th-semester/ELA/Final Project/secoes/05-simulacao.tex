@@ -1,0 +1,310 @@
+% ============================================================%
+\section{Relatório de simulação}
+% ============================================================%
+
+O regulador série foi simulado com o circuito e os valores do professor, e o amplificador, com os valores comerciais do memorial.
+
+% ------------------------------------------------------------%
+\subsection{Regulador série}
+\label{sec:sim-regulador}
+% ------------------------------------------------------------%
+
+O circuito do regulador está na \autoref{fig:reg-prof} e os valores na \autoref{tab:reg-prof}. O zener Z2, alimentado por R6, põe \SI{7}{\volt} na entrada não inversora do AmpOp U1\_1. O divisor R8 e R9 leva metade da saída à entrada inversora, e o AmpOp comanda a base do transistor por R10. O emissor alimenta a carga R7. Se a malha funcionar, a saída fica em $V_Z(1 + R_8/R_9) = \SI{14}{\volt}$; com esses valores, o circuito é feito para \SI{14}{\volt}, e não para os \SI{18}{\volt} do projeto. Os nomes dos componentes são os do arquivo do professor. A entrada $V_{cc}$ foi variada de \SI{16}{\volt} a \SI{22}{\volt}, lendo a tensão sobre R7 em cada passo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.75\linewidth]{figuras/reg/regulador_prof_psim.png}
+\caption{Regulador série fornecido pelo professor.}
+\label{fig:reg-prof}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Valores do regulador no arquivo do professor.}
+\label{tab:reg-prof}
+\begin{tabular}{ll}
+\toprule
+\textbf{Elemento} & \textbf{Valor} \\
+\midrule
+Tensão de entrada $V_{cc}$ & de \SI{16}{\volt} a \SI{22}{\volt}, em passos de \SI{1}{\volt} (variável Vo) \\
+R6 & \SI{1}{\kilo\ohm} \\
+Z2 & zener de \SI{7}{\volt} \\
+U1\_1 & AmpOp ideal, alimentação $V_{s+} = \SI{14}{\volt}$ e $V_{s-} = \SI{0}{\volt}$ \\
+R10 & \SI{100}{\ohm} \\
+Transistor & NPN, $\beta = 100$, $V_{BE} = \SI{0,7}{\volt}$, $V_{CE,\mathrm{sat}} = \SI{0,2}{\volt}$ \\
+R8, R9 & \SI{10}{\kilo\ohm} \\
+R7 (carga) & \SI{100}{\ohm} \\
+Transitório & passo de \SI{10}{\micro\second}, duração de \SI{0,1}{\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A saída ficou em \SI{13,2}{\volt} em toda a faixa (\autoref{fig:reg-varredura}), \SI{0,8}{\volt} abaixo dos \SI{14}{\volt}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/reg/regulador_prof_varredura.png}
+\caption{Tensão de saída do regulador em função da tensão de entrada. No eixo horizontal, a variável Vo do arquivo é a tensão de entrada $V_{cc}$.}
+\label{fig:reg-varredura}
+\end{figure}
+
+Esse valor constante não é regulação. Na simulação, a saída do AmpOp ideal não passa da alimentação do próprio bloco, $V_{s+} = \SI{14}{\volt}$, que não depende de $V_{cc}$. Para ter \SI{14}{\volt} na carga de \SI{100}{\ohm}, a saída do AmpOp precisaria de cerca de \SI{14,8}{\volt}: os \SI{14}{\volt}, mais \SI{0,7}{\volt} de $V_{BE}$, mais uns \SI{0,14}{\volt} em R10. Por isso o AmpOp satura em \SI{14}{\volt}, e a saída fica em $14 - 0{,}7 - 0{,}13 \approx \SI{13,2}{\volt}$ para qualquer $V_{cc}$. O transistor não satura: a tensão entre coletor e emissor vai de \SI{2,8}{\volt} a \SI{8,8}{\volt}. Com cerca de \SI{131}{\milli\ampere} de coletor, Q1 dissipa de \SI{0,37}{\watt}, com $V_{cc} = \SI{16}{\volt}$, a \SI{1,16}{\watt}, com $V_{cc} = \SI{22}{\volt}$.
+
+Assim, o gráfico não mostra a regulação de linha do circuito. Num circuito real, o AmpOp seria alimentado pela própria entrada, e o limite da saída dele subiria junto com $V_{cc}$. Na simulação, a saída só chegaria aos \SI{14}{\volt} com $V_{s+}$ de pelo menos \SI{15}{\volt}; o arquivo foi mantido como o professor passou.
+
+% ------------------------------------------------------------%
+\subsection{Modelo do 741}
+% ------------------------------------------------------------%
+
+Nas simulações do amplificador, o 741 foi representado por um modelo simples, com os mesmos parâmetros do memorial mais os limites de taxa de variação e de excursão (\autoref{tab:modelo741}). O modelo tem ganho finito, GBW, taxa de variação e saturação da saída, mas não tem a distorção de cruzamento do estágio de saída e não sente variações da alimentação.
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros do modelo do 741 usado nas simulações.}
+\label{tab:modelo741}
+\begin{tabular}{lc}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+Resistência de entrada diferencial & \SI{2}{\mega\ohm} \\
+Ganho em malha aberta & \SI{200}{\volt\per\milli\volt} \\
+Produto ganho-banda (polo dominante em \SI{5}{\hertz}) & \SI{1}{\mega\hertz} \\
+Taxa de variação & \SI{0,5}{\volt\per\micro\second} \\
+Resistência de saída & \SI{75}{\ohm} \\
+Excursão da saída & cerca de \SI{2}{\volt} de cada trilho \\
+Corrente de polarização de cada entrada & \SI{80}{\nano\ampere} \\
+Corrente quiescente & \SI{1,7}{\milli\ampere} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ------------------------------------------------------------%
+\subsection{Amplificador}
+% ------------------------------------------------------------%
+
+\paragraph{Ponto de operação.} Sem sinal, com fonte de \SI{18}{\volt}, as tensões CC são as da \autoref{tab:sim-s7}. As duas saídas ficam perto de metade da alimentação, e os eletrolíticos estão com a polaridade prevista no memorial: positivo de $C_B$ em $\Vref$ e positivo de $C_\mathrm{out}$ do lado de U2. O consumo sem sinal é de \SI{3,59}{\milli\ampere}, quase tudo dos dois 741.
+
+\begin{table}[H]
+\centering
+\caption{Ponto de operação do amplificador.}
+\label{tab:sim-s7}
+\begin{tabular}{lc}
+\toprule
+\textbf{Grandeza} & \textbf{Simulado} \\
+\midrule
+$\Vref$ & \SI{8,996}{\volt} \\
+Saída de U1 & \SI{8,992}{\volt} \\
+Saída de U2 & \SI{9,042}{\volt} \\
+Tensão sobre $C_1$ (positivo no lado de $R_1$ e $C_2$) & \SI{8,992}{\volt} \\
+Tensão sobre $C_B$ (positivo em $\Vref$) & \SI{8,996}{\volt} \\
+Tensão sobre $C_\mathrm{out}$ (positivo no lado de U2) & \SI{9,042}{\volt} \\
+Corrente da fonte & \SI{3,59}{\milli\ampere} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Resposta em frequência.} A \autoref{fig:sim-bode} mostra $v_o/v_g$ e a saída de U1 de \SI{1}{\hertz} a \SI{1}{\mega\hertz}. O ganho em \SI{800}{\hertz} é \SI{9,94}{\volt\per\volt} (\SI{19,95}{\decibel}), e os cortes ficam em \SI{85,7}{\hertz} e \SI{8,14}{\kilo\hertz}. A saída de U1 tem ganho 1 na banda e corte em \SI{85,9}{\hertz}. Em \SI{800}{\hertz} a fase de $v_o$ é \SI{-176,6}{\degree}: os \SI{180}{\degree} do inversor, deslocados \SI{3,4}{\degree} pelos dois cortes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  name=mag, width=.92\linewidth, height=6cm,
+  xmin=1, xmax=1e6, ymin=-60, ymax=30,
+  ylabel={Módulo (\si{\decibel})},
+  xticklabels={}, grid=both, minor grid style={gray!15}, major grid style={gray!40},
+  legend style={font=\footnotesize, at={(0.5,0.04)}, anchor=south},
+]
+  \addplot[thick, blue] table[x=f, y=mag] {dados/sim_ac.dat};
+  \addlegendentry{$v_o/v_g$}
+  \addplot[thick, red, dashed] table[x=f, y=mag1] {dados/sim_ac.dat};
+  \addlegendentry{$v_{o1}/v_g$ (saída de U1)}
+  \addplot[densely dotted, black] coordinates {(1,16.94) (1e6,16.94)};
+  \addlegendentry{\SI{-3}{\decibel} do conjunto}
+  \addplot[densely dotted, gray] coordinates {(85.7,-60) (85.7,30)};
+  \addplot[densely dotted, gray] coordinates {(8139,-60) (8139,30)};
+\end{semilogxaxis}
+\begin{semilogxaxis}[
+  at={(mag.below south west)}, anchor=north west, yshift=-2mm,
+  width=.92\linewidth, height=5cm,
+  xmin=1, xmax=1e6, ymin=-360, ymax=200, ytick={-360,-270,-180,-90,0,90,180},
+  xlabel={Frequência (\si{\hertz})}, ylabel={Fase (\si{\degree})},
+  grid=both, minor grid style={gray!15}, major grid style={gray!40},
+]
+  \addplot[thick, blue] table[x=f, y=fase] {dados/sim_ac.dat};
+  \addplot[thick, red, dashed] table[x=f, y=fase1] {dados/sim_ac.dat};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Resposta em frequência simulada.}
+\label{fig:sim-bode}
+\end{figure}
+
+\paragraph{Transitório na banda média e nos cortes.} Com \SI{0,6}{\volt} de pico no gerador, em \SI{800}{\hertz}, a saída chega a \SI{5,97}{\volt} de pico, invertida e sem ceifar (\autoref{fig:sim-tr}). Nos dois cortes do conjunto, \SI{85,7}{\hertz} e \SI{8,14}{\kilo\hertz}, ela cai para \SI{4,22}{\volt} de pico, \SI{70,7}{\percent} do valor em \SI{800}{\hertz}. A defasagem em relação a $v_g$ é de \SI{-176,6}{\degree} em \SI{800}{\hertz}, \SI{-84,1}{\degree} no corte inferior e \SI{-225,3}{\degree} no superior: os \SI{180}{\degree} do inversor mais cerca de \SI{+96}{\degree} dos polos passa-altas no corte inferior e \SI{-45}{\degree} do polo passa-baixas no superior, como esperado.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.32\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=4.6cm, xmin=0, xmax=2.5, ymin=-7, ymax=7,
+  xlabel={Tempo (\si{\milli\second})}, ylabel={Tensão (\si{\volt})}, grid=both, major grid style={gray!40}]
+  \addplot[thick, orange] table[x=t, y expr=\thisrow{vg}*5] {dados/sim_t800.dat};
+  \addplot[thick, blue] table[x=t, y=vo] {dados/sim_t800.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{800}{\hertz}.}
+\end{subfigure}\hfill
+\begin{subfigure}{.32\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=4.6cm, xmin=0, xmax=23.3, ymin=-7, ymax=7,
+  xlabel={Tempo (\si{\milli\second})}, grid=both, major grid style={gray!40}]
+  \addplot[thick, orange] table[x=t, y expr=\thisrow{vg}*5] {dados/sim_t857.dat};
+  \addplot[thick, blue] table[x=t, y=vo] {dados/sim_t857.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{85,7}{\hertz} (corte inferior).}
+\end{subfigure}\hfill
+\begin{subfigure}{.32\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=4.6cm, xmin=0, xmax=0.245, ymin=-7, ymax=7,
+  xlabel={Tempo (\si{\milli\second})}, grid=both, major grid style={gray!40},
+  x tick label style={/pgf/number format/fixed}]
+  \addplot[thick, orange] table[x=t, y expr=\thisrow{vg}*5] {dados/sim_t8139.dat};
+  \addplot[thick, blue] table[x=t, y=vo] {dados/sim_t8139.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{8,14}{\kilo\hertz} (corte superior).}
+\end{subfigure}
+\caption{Transitório com \SI{0,6}{\volt} de pico no gerador. Laranja: $v_g$ multiplicada por 5. Azul: $v_o$ sobre $R_L$.}
+\label{fig:sim-tr}
+\end{figure}
+
+\paragraph{Margem de excursão.} Em \SI{800}{\hertz}, a amplitude do gerador foi aumentada a partir de \SI{0,6}{\volt} (\autoref{tab:sim-s11}). A saída começa a ceifar com cerca de \SI{0,65}{\volt} de pico na entrada e \SI{6,5}{\volt} de pico na saída, \SI{8}{\percent} acima dos \SI{6}{\volt} pedidos. Daí em diante a saída de U2 fica presa entre \SI{2,4}{\volt} e \SI{15,6}{\volt} (\autoref{fig:sim-clip}).
+
+\begin{table}[H]
+\centering
+\caption{Varredura de amplitude em \SI{800}{\hertz}.}
+\label{tab:sim-s11}
+\begin{tabular}{cccc}
+\toprule
+\textbf{$v_g$ de pico} & \textbf{$v_o$ máximo} & \textbf{$v_o$ mínimo} & \textbf{THD} \\
+\midrule
+\SI{0,60}{\volt} & \SI{+5,97}{\volt} & \SI{-5,97}{\volt} & \SI{< 0,001}{\percent} \\
+\SI{0,64}{\volt} & \SI{+6,37}{\volt} & \SI{-6,37}{\volt} & \SI{< 0,001}{\percent} \\
+\SI{0,65}{\volt} & \SI{+6,46}{\volt} & \SI{-6,46}{\volt} & \SI{0,01}{\percent} \\
+\SI{0,66}{\volt} & \SI{+6,52}{\volt} & \SI{-6,56}{\volt} & \SI{0,15}{\percent} \\
+\SI{0,68}{\volt} & \SI{+6,56}{\volt} & \SI{-6,62}{\volt} & \SI{0,94}{\percent} \\
+\SI{0,70}{\volt} & \SI{+6,58}{\volt} & \SI{-6,63}{\volt} & \SI{1,9}{\percent} \\
+\SI{0,80}{\volt} & \SI{+6,62}{\volt} & \SI{-6,67}{\volt} & \SI{7,2}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.7\linewidth, height=5.2cm, xmin=0, xmax=2.5, ymin=0, ymax=18,
+  xlabel={Tempo (\si{\milli\second})}, ylabel={Tensão (\si{\volt})}, grid=both, major grid style={gray!40},
+  legend style={font=\footnotesize, at={(1.02,0.5)}, anchor=west}]
+  \addplot[thick, blue] table[x=t, y=vo2] {dados/sim_clip.dat};
+  \addlegendentry{saída de U2}
+  \addplot[densely dashed, black] coordinates {(0,18) (2.5,18)};
+  \addlegendentry{trilhos}
+  \addplot[densely dashed, black, forget plot] coordinates {(0,0.05) (2.5,0.05)};
+\end{axis}
+\end{tikzpicture}
+\caption{Saída de U2 com \SI{0,8}{\volt} de pico no gerador, em \SI{800}{\hertz}: ceifamento em \SI{15,6}{\volt} e \SI{2,4}{\volt}.}
+\label{fig:sim-clip}
+\end{figure}
+
+\paragraph{Taxa de variação.} Em \SI{8}{\kilo\hertz}, com \SI{6}{\volt} de pico na saída (\SI{0,85}{\volt} no gerador), a saída de U2 varia no máximo \SI{0,30}{\volt\per\micro\second}, abaixo dos \SI{0,5}{\volt\per\micro\second} do 741, e a onda continua senoidal (THD \SI{< 0,001}{\percent}). O limite só aparece acima de \SI{13}{\kilo\hertz}. Em \SI{20}{\kilo\hertz}, pedindo os mesmos \SI{6}{\volt} de pico, a inclinação trava em \SI{0,47}{\volt\per\micro\second}, a saída fica em \SI{4,76}{\volt} de pico e a onda vira quase um triângulo, com THD de \SI{6,4}{\percent} (\autoref{fig:sim-sr}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=5cm, xmin=0, xmax=250, ymin=-7, ymax=7,
+  xlabel={Tempo (\si{\micro\second})}, ylabel={$v_o$ (\si{\volt})}, grid=both, major grid style={gray!40}]
+  \addplot[thick, blue] table[x=t, y=vo] {dados/sim_sr8k.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{8}{\kilo\hertz}: senoide preservada.}
+\end{subfigure}\hfill
+\begin{subfigure}{.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=5cm, xmin=0, xmax=100, ymin=-7, ymax=7,
+  xlabel={Tempo (\si{\micro\second})}, grid=both, major grid style={gray!40}]
+  \addplot[thick, blue] table[x=t, y=vo] {dados/sim_sr20k.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{20}{\kilo\hertz}: limitada pela taxa de variação.}
+\end{subfigure}
+\caption{Saída com amplitude ajustada para \SI{6}{\volt} de pico.}
+\label{fig:sim-sr}
+\end{figure}
+
+\paragraph{Distorção harmônica.} A THD foi calculada pela série de Fourier da saída em \SI{800}{\hertz} (\autoref{tab:sim-s11}), e a \autoref{fig:sim-fft} mostra o espectro. Com \SI{0,6}{\volt} de pico só aparece a fundamental: as harmônicas ficam abaixo de \SI{-170}{\decibel}V e a THD abaixo de \SI{0,001}{\percent}, porque o modelo não tem distorção de cruzamento. Com \SI{0,8}{\volt}, já ceifando, aparecem harmônicas, principalmente as ímpares, e a THD sobe para \SI{7,2}{\percent}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=5cm, xmin=0, xmax=10, ymin=0, ymax=120,
+  ytick={0,20,...,120}, yticklabel={\pgfmathparse{\tick-100}\pgfmathprintnumber{\pgfmathresult}},
+  restrict y to domain=0.5:200,
+  xlabel={Frequência (\si{\kilo\hertz})}, ylabel={Amplitude (\si{\decibel}V)}, grid=both, major grid style={gray!40}]
+  \addplot[ycomb, thick, blue, mark=*, mark size=1.2pt] table[x=f, y expr=\thisrow{db}+100] {dados/sim_fft06.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{0,6}{\volt} de pico no gerador.}
+\end{subfigure}\hfill
+\begin{subfigure}{.49\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth, height=5cm, xmin=0, xmax=10, ymin=0, ymax=120,
+  ytick={0,20,...,120}, yticklabel={\pgfmathparse{\tick-100}\pgfmathprintnumber{\pgfmathresult}},
+  restrict y to domain=0.5:200,
+  xlabel={Frequência (\si{\kilo\hertz})}, grid=both, major grid style={gray!40}]
+  \addplot[ycomb, thick, blue, mark=*, mark size=1.2pt] table[x=f, y expr=\thisrow{db}+100] {dados/sim_fft08.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{\SI{0,8}{\volt} de pico no gerador.}
+\end{subfigure}
+\caption{Espectro da saída em \SI{800}{\hertz}, até a 12ª harmônica (valor eficaz, \SI{0}{\decibel}V = \SI{1}{\volt}).}
+\label{fig:sim-fft}
+\end{figure}
+
+\paragraph{Resistência de entrada.} Dividindo a tensão pela corrente na entrada, em \SI{800}{\hertz}, $R_\mathrm{in} = \SI{46,4}{\kilo\ohm}$, quase igual a $R_2$, como previsto na \eqref{eq:rin}.
+
+% ------------------------------------------------------------%
+\subsection{Comparação com o memorial}
+% ------------------------------------------------------------%
+
+\begin{table}[H]
+\centering
+\caption{Memorial de cálculo e simulação.}
+\label{tab:sim-s17}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.42\linewidth}cc}
+\toprule
+\textbf{Grandeza} & \textbf{Memorial} & \textbf{Simulação} \\
+\midrule
+Ganho em \SI{800}{\hertz} & \SI{9,94}{\volt\per\volt} & \SI{9,94}{\volt\per\volt} \\
+Corte inferior & \SI{85,7}{\hertz} & \SI{85,7}{\hertz} \\
+Corte superior & \SI{8,15}{\kilo\hertz} & \SI{8,14}{\kilo\hertz} \\
+Saída CC de U2 & \SI{9,05}{\volt} (típico) & \SI{9,04}{\volt} \\
+Resistência de entrada & \SI{46,4}{\kilo\ohm} & \SI{46,4}{\kilo\ohm} \\
+Corrente sem sinal & \SI{3,6}{\milli\ampere} (típico) & \SI{3,59}{\milli\ampere} \\
+Início do ceifamento & cerca de \SI{7}{\volt} de pico & \SI{6,5}{\volt} de pico \\
+Taxa de variação exigida em \SI{8}{\kilo\hertz} & \SI{0,30}{\volt\per\micro\second} & \SI{0,30}{\volt\per\micro\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Simulação e memorial dão os mesmos valores, já que o modelo do 741 usa os mesmos parâmetros do cálculo. Só o ceifamento começa antes do estimado, porque a queda na resistência de saída do 741, com a corrente de pico em $R_L$, se soma aos \SI{2}{\volt} de cada trilho.

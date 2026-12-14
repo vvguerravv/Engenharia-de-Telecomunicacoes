@@ -1,0 +1,84 @@
+% ============================================================%
+\section{Análise}
+% ============================================================%
+
+% ------------------------------------------------------------%
+\subsection{Ganho e corte inferior}
+% ------------------------------------------------------------%
+
+O ganho medido na banda média ficou entre \SI{9,79}{\volt\per\volt} (com \SI{0,6}{\volt} de pico na entrada) e \SI{9,89}{\volt\per\volt} (média da varredura), de \SI{0,5}{\percent} a \SI{1,5}{\percent} abaixo dos \SI{9,94}{\volt\per\volt} calculados. A diferença cabe na tolerância de $R_f$ e $R_5$ e na resolução do osciloscópio.
+
+O corte inferior medido, \SI{85,2}{\hertz}, ficou a \SI{0,6}{\percent} dos \SI{85,7}{\hertz} calculados. Ele está \SI{6,5}{\percent} acima dos \SI{80}{\hertz} por causa de $R_1$ e $R_2$ da série E12, que já davam \SI{+7,1}{\percent}. Atende, mas com pouca folga: no Monte Carlo, \SI{87}{\percent} dos casos ficam dentro.
+
+% ------------------------------------------------------------%
+\subsection{Corte superior}
+\label{sec:analise-fh}
+% ------------------------------------------------------------%
+
+O corte superior é a única especificação não atendida: \SI{7,02}{\kilo\hertz} medidos, contra \SI{8,15}{\kilo\hertz} calculados, \SI{12,2}{\percent} abaixo dos \SI{8}{\kilo\hertz}. Como o capacitor montado é o de \SI{180}{\pico\farad}, a simulação foi refeita com duas hipóteses que baixam o corte, cada uma ajustada aos pontos medidos acima de \SI{1}{\kilo\hertz} (\autoref{fig:analise-fh}):
+\begin{itemize}
+  \item capacitância efetiva de \SI{218}{\pico\farad} em paralelo com $R_f$, o que dá corte em \SI{6,85}{\kilo\hertz};
+  \item GBW de \SI{0,3}{\mega\hertz} no 741 de U2, com $C_f = \SI{180}{\pico\farad}$, o que dá corte em \SI{6,77}{\kilo\hertz}.
+\end{itemize}
+As duas seguem os pontos medidos com erro médio de \SI{0,18}{\decibel}; com os valores nominais, o erro é de \SI{0,75}{\decibel}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=.85\linewidth, height=6.5cm,
+  xmin=500, xmax=30000, ymin=8, ymax=21,
+  xlabel={Frequência (\si{\hertz})}, ylabel={Módulo (\si{\decibel})},
+  grid=both, minor grid style={gray!15}, major grid style={gray!40},
+  legend style={font=\footnotesize, at={(0.03,0.04)}, anchor=south west},
+]
+  \addplot[thick, blue] table[x=f, y=mag] {dados/sim_ac.dat};
+  \addlegendentry{Simulado com valores nominais}
+  \addplot[thick, green!50!black, dashed] table[x=f, y=cf218] {dados/sim_ac_var.dat};
+  \addlegendentry{$C_f$ efetivo de \SI{218}{\pico\farad}}
+  \addplot[thick, orange, densely dotted] table[x=f, y=gbw03] {dados/sim_ac_var.dat};
+  \addlegendentry{GBW de \SI{0,3}{\mega\hertz}}
+  \addplot[only marks, mark=*, mark size=1.6pt, red] table[x=f, y=gdb] {dados/bode_medido.dat};
+  \addlegendentry{Medido}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Lado de alta frequência: medido, simulado com valores nominais e simulado com as duas hipóteses.}
+\label{fig:analise-fh}
+\end{figure}
+
+Nenhuma das duas foi comprovada. Com o cerâmico C0G de \SI{\pm 5}{\percent} do memorial, $C_f$ chega no máximo a \SI{189}{\pico\farad}, e somando alguns picofarads da protoboard, a cerca de \SI{195}{\pico\farad}, ainda abaixo dos \SI{218}{\pico\farad}. Um cerâmico de outra classe, com tolerância de \SI{10}{\percent} a \SI{20}{\percent}, chegaria mais perto. A segunda hipótese pede um 741 com menos de um terço do GBW típico. Para saber qual é a causa, seria preciso medir $C_f$ com um capacímetro e repetir o ensaio com \SI{150}{\pico\farad}, o que não foi feito.
+
+Nos dois casos a correção é trocar $C_f$ por \SI{150}{\pico\farad}. Na simulação, o corte vai para \SI{7,83}{\kilo\hertz} na primeira hipótese e \SI{7,71}{\kilo\hertz} na segunda, os dois dentro da tolerância.
+
+O corte mais baixo também explica o tempo de subida de \SI{51}{\micro\second} na onda quadrada de \SI{2}{\kilo\hertz}, maior que os \SI{43}{\micro\second} calculados (\autoref{sec:exp-quadrada}).
+
+% ------------------------------------------------------------%
+\subsection{Excursão, taxa de variação e distorção}
+\label{sec:analise-distorcao}
+% ------------------------------------------------------------%
+
+No ensaio a saída chegou a \SI{6,07}{\volt} de pico sem ceifar, e a simulação prevê ceifamento a partir de \SI{6,5}{\volt}. A sobra, de cerca de \SI{8}{\percent}, é pequena porque a saída de U2 precisa ficar a uns \SI{2}{\volt} de cada trilho e ainda perde a queda na resistência de saída do 741.
+
+A taxa de variação não limita o circuito na banda: em \SI{8}{\kilo\hertz}, com \SI{6}{\volt} de pico, a saída pede \SI{0,30}{\volt\per\micro\second}, e o limite de \SI{0,5}{\volt\per\micro\second} só aparece acima de \SI{13}{\kilo\hertz}. A onda quadrada mostra o mesmo (\autoref{sec:exp-quadrada}).
+
+Os degraus nas rampas da senoide em \SI{20}{\kilo\hertz} não aparecem na simulação, porque o modelo do 741 não tem distorção de cruzamento. Também não vêm da taxa de variação: em \SI{20}{\kilo\hertz} a saída tinha cerca de \SI{1}{\volt} de pico, o que pede só \SI{0,13}{\volt\per\micro\second}. A causa mais provável é a distorção de cruzamento do estágio de saída do 741, que a realimentação reduz na proporção do ganho de malha. Com $\beta = R_5/(R_5 + R_f) = 1/11$, o ganho de malha de U2 é de cerca de 114 (\SI{41}{\decibel}) em \SI{800}{\hertz} e só 4,5 (\SI{13}{\decibel}) em \SI{20}{\kilo\hertz}, onde o ganho de malha aberta do 741 já caiu para 50. A correção fica cerca de 25 vezes mais fraca, e os degraus aparecem.
+
+% ------------------------------------------------------------%
+\subsection{Polarização}
+% ------------------------------------------------------------%
+
+A saída de U2 ficou \SI{20}{\milli\volt} acima de $\Vref$, contra \SI{46}{\milli\volt} na simulação (\autoref{tab:sim-s7}). A simulação só considera a corrente de polarização típica; a diferença vem do \emph{offset} de cada 741, que o modelo não tem. Os dois valores ficam dentro da faixa de pior caso do memorial.
+
+% ------------------------------------------------------------%
+\subsection{Característica a investigar}
+% ------------------------------------------------------------%
+
+O enunciado pede, para este grupo, a margem do 741 do regulador até o seu limite de alimentação e a comparação da regulação com a dos grupos de \SI{14}{\volt} e \SI{16}{\volt}. Essa análise depende de um regulador de \SI{18}{\volt} projetado pelo grupo, que por orientação do professor não fez parte do trabalho. O circuito simulado é o do professor, feito para \SI{14}{\volt}, e nele o AmpOp satura (\autoref{sec:sim-regulador}), então ele também não serve para essa comparação.
+
+% ------------------------------------------------------------%
+\subsection{Conclusão}
+% ------------------------------------------------------------%
+
+O amplificador atende ao ganho, ao corte inferior e aos \SI{6}{\volt} de pico sem ceifamento. O corte superior ficou \SI{12,2}{\percent} abaixo do especificado, por uma capacitância maior em paralelo com $R_f$ ou por um GBW menor no 741; nos dois casos, trocar $C_f$ por \SI{150}{\pico\farad} resolve. Cálculo e simulação concordam em tudo, e a medição só difere deles no corte superior e na distorção em alta frequência.
+
+O regulador do professor, feito para \SI{14}{\volt} e simulado como foi passado, ficou fixo em \SI{13,2}{\volt} porque o AmpOp satura.

@@ -1,0 +1,26 @@
+* Regulador serie (valores do memorial, Parte 2)
+.include oa741.lib
+.param vnr=25 rl=900 xr=0.567
+Vnr nr 0 DC {vnr}
+C3 nr 0 330u
+RZ nr z 1.1k
+DZ 0 z DZ12
+XU3 z fb ctl nr 0 oa741
+RB ctl base 1.5k
+Q1 nr base vo QNPN
+C4 vo c4 100u
+RESR c4 0 0.5
+R6 vo p1t 4.7k
+RP1a p1t fb {2k*(1-xr)}
+RP1b fb p1b {2k*xr}
+R7 p1b 0 10k
+RL vo 0 {rl}
+.nodeset v(vo)=18 v(ctl)=19 v(base)=18.7 v(fb)=12 v(z)=12
+.model DZ12 D(BV=11.8 IBV=5m RS=20 IS=1e-14)
+.model QNPN NPN(BF=50 IS=1e-14 VAF=100 CJE=60p CJC=25p TF=2n RB=10)
+.control
+op
+print v(vo) v(z) v(fb) v(ctl) v(base) i(vnr)
+print @q1[ib] @q1[ic]
+.endc
+.end
